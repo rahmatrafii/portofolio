@@ -43,7 +43,7 @@ export default function Gallery({ scroll, active = true }) {
   return (
     <section className="gallery" id="gallery" aria-labelledby="gallery-heading" ref={root}>
       <div className="gallery-backdrop" aria-hidden="true" />
-      <h2 id="gallery-heading" className="sr-only">Galeri kegiatan</h2>
+      <h2 id="gallery-heading" className="sr-only">Activity gallery</h2>
       <div className="gallery-stage">
         <motion.span className="gallery-indicator" aria-hidden="true" style={{ opacity: indicatorOpacity }} />
         <div className="gallery-space">

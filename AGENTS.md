@@ -69,8 +69,10 @@ tanpa mengubah desain.
   lain kecuali kebutuhan tugas membenarkannya. Framer Motion dan Lenis telah
   diizinkan pengguna untuk animasi dan smooth scroll. Pakai npm dan pertahankan
   lockfile; jangan menambah pengendali scroll atau library animasi lain tanpa alasan.
-- Header berisi Home, About, Journey, dan Projects dengan target nyata. Contact
-  tetap disembunyikan sampai kontak asli tersedia. Projects diaktifkan atas
+- Header berisi Home, About, Projects, dan Contact dengan target nyata. Journey
+  tetap sebagai section tanpa link navbar. Seluruh copy runtime dan label
+  aksesibilitas berbahasa Inggris; pertahankan nama resmi serta aset asli.
+  Data kontak asli tersedia di portfolio.js. Projects diaktifkan atas
   permintaan pengguna dengan tiga kategori dan konten sementara dari assets/projects.
 - Portrait runtime memakai WebP responsif; simpan PNG asli untuk regenerasi.
   Jalankan `npm run images:optimize` jika sumber portrait berubah.

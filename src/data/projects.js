@@ -1,7 +1,7 @@
 export const projectCategories = [
-  { slug: 'web-app', label: 'Web Apps', description: 'Proyek yang berfokus pada pengembangan aplikasi web.' },
-  { slug: 'mobile-app', label: 'Mobile Apps', description: 'Proyek yang berfokus pada pengalaman aplikasi mobile.' },
-  { slug: 'ai-integration', label: 'AI Integration', description: 'Proyek yang berfokus pada penerapan AI ke dalam produk dan alur kerja.' },
+  { slug: 'web-app', label: 'Web Apps', description: 'Projects focused on web application development.' },
+  { slug: 'mobile-app', label: 'Mobile Apps', description: 'Projects focused on mobile app experiences.' },
+  { slug: 'ai-integration', label: 'AI Integration', description: 'Projects focused on integrating AI into products and workflows.' },
 ];
 
 // Temporary previews requested by Rafi; replace these with real project content.
@@ -55,11 +55,11 @@ const previewStacks = {
 export const projects = projectCategories.flatMap((category) => previews[category.slug].map((image, index) => ({
   category: category.slug,
   slug: `pratinjau-${index + 1}`,
-  title: `Pratinjau ${category.label} ${index + 1}`,
+  title: `Preview ${category.label} ${index + 1}`,
   image: `/images/projects/${image}.webp`,
   temporary: true,
   technologies: previewStacks[category.slug][index].map((name) => technologyCatalog[name]),
-  summary: 'Konten sementara menggunakan gambar dari koleksi proyek.',
+  summary: 'Temporary content using images from the project collection.',
 })));
 
 export function resolveProjectRoute(pathname) {

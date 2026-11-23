@@ -86,7 +86,7 @@ test('technology stacks show four logos, count overflow and expose the full stac
     original = { ...preview };
     const card = () => renderToStaticMarkup(createElement(ProjectPage, { route: data.resolveProjectRoute('/web-app') }))
       .match(/<article class="project-card"[\s\S]*?<\/article>/)[0];
-    assert.doesNotMatch(card(), /Contoh teknologi|project-tech-note/, 'the requested example label is removed');
+    assert.doesNotMatch(card(), /Example technologies|project-tech-note/, 'the requested example label is removed');
     assert.doesNotMatch(card(), /project-card-category/, 'technology tags replace the repeated category');
     for (const technology of preview.technologies) {
       assert.match(readFileSync(new URL(`../public${technology.icon}`, import.meta.url), 'utf8'), /<svg\b/);
@@ -105,7 +105,7 @@ test('technology stacks show four logos, count overflow and expose the full stac
       const compact = card();
       assert.equal([...compact.matchAll(/class="project-tech-tag"/g)].length, Math.min(count, 4));
       assert.match(compact, /project-technologies-compact/);
-      assert.doesNotMatch(compact, /Contoh teknologi|tabindex="0"/);
+      assert.doesNotMatch(compact, /Example technologies|tabindex="0"/);
       const technologyList = compact.match(/<ul class="project-tech-list"[\s\S]*?<\/ul>/)[0];
       assert.doesNotMatch(technologyList, /<(?:a|button)\b|tabindex=|role="button"/, 'logos and count add no interactive controls');
       for (const technology of fixture.slice(0, Math.min(count, 4))) {
@@ -144,18 +144,18 @@ test('project dialogs have an accessible close control and show the selected pre
       const close = markup.match(/<button\b[^>]*class="project-modal-close"[\s\S]*?<\/button>/)[0];
       assert.match(close, /type="button"/);
       assert.match(close, /data-modal-close/);
-      assert.match(close, /aria-label="Tutup pratinjau proyek"/);
+      assert.match(close, /aria-label="Close project preview"/);
       assert.ok(markup.includes(`class="project-modal-image" src="${project.image}"`), 'the selected local screenshot is shown');
-      assert.ok(markup.includes(`alt="Tampilan ${project.title}"`));
+      assert.ok(markup.includes(`alt="Screenshot of ${project.title}"`));
       assert.equal([...markup.matchAll(/class="project-tech-tag"/g)].length, project.technologies.length, 'all five or six technologies are shown');
       assert.doesNotMatch(markup, /project-technologies-compact|project-tech-more/);
       for (const technology of project.technologies) {
         assert.ok(markup.includes(`<span>${technology.name}</span>`), 'technology names remain visible');
         assert.ok(markup.includes(`src="${technology.icon}"`), 'technology logos stay local');
       }
-      assert.match(markup, /Detail proyek akan ditambahkan di sini\./, 'temporary previews keep the existing placeholder rather than inventing project claims');
+      assert.match(markup, /Project details will be added here\./, 'temporary previews keep the existing placeholder rather than inventing project claims');
       assert.doesNotMatch(markup, /<a\b/, 'the dialog adds no invented project or detail links');
-      assert.doesNotMatch(markup, /Pratinjau sementara|Gambar yang sama digunakan di beberapa kategori|Konten sementara menggunakan gambar|Contoh teknologi/, 'removed disclaimers stay out of the dialog');
+      assert.doesNotMatch(markup, /Temporary preview|The same images are used in multiple categories|Temporary content using images|Example technologies/, 'removed disclaimers stay out of the dialog');
     }
   } finally { await server.close(); }
 });
@@ -171,7 +171,7 @@ test('folder previews open collections, while only card images and CTA buttons t
     assert.equal([...home.matchAll(/aria-expanded="false"/g)].length, 3);
     assert.equal([...home.matchAll(/inert=""/g)].length, 3, 'closed preview links stay out of keyboard navigation');
     assert.doesNotMatch(home, /Mobile App \+ AI|Web App \+ AI|Proyek pilihan/);
-    assert.doesNotMatch(home, /Lihat koleksi|folder-collection/, 'folder covers show only the category name');
+    assert.doesNotMatch(home, /View collection|folder-collection/, 'folder covers show only the category name');
     for (const category of projectCategories) {
       const folder = home.match(new RegExp(`<article[^>]*data-category="${category.slug}"[\\s\\S]*?</article>`))[0];
       const targets = [...folder.matchAll(/href="([^"]+)"/g)].map((match) => match[1]);
@@ -182,18 +182,18 @@ test('folder previews open collections, while only card images and CTA buttons t
       assert.equal([...collection.matchAll(/class="project-card"/g)].length, 4, 'all four cards use the same presentation');
       assert.match(collection, /class="collection-heading collection-heading-category"/);
       assert.match(collection, /class="collection-heading-arrow"[^>]*aria-hidden="true"[^>]*focusable="false"/, 'the header arrow remains decorative');
-      assert.doesNotMatch(collection, /collection-categories|aria-label="Kategori proyek"/, 'category switching buttons are removed');
+      assert.doesNotMatch(collection, /collection-categories|aria-label="Project categories"/, 'category switching buttons are removed');
       assert.doesNotMatch(collection, /<dialog\b/, 'a project dialog is not mounted before a trigger is activated');
       const back = collection.match(/<a class="collection-home"[\s\S]*?<\/a>/)[0];
       assert.match(back, /href="\/#projects"/);
-      assert.match(back, /aria-label="Kembali ke portofolio"/);
+      assert.match(back, /aria-label="Back to portfolio"/);
       assert.match(back, /<svg[\s\S]*aria-hidden="true"/);
-      assert.doesNotMatch(back, /<img|>Kembali ke portofolio</, 'back is an icon with an accessible name, not a visible text link');
+      assert.doesNotMatch(back, /<img|>Back to portfolio</, 'back is an icon with an accessible name, not a visible text link');
       assert.match(collection, /loading="eager"/);
       const imageNames = [...collection.matchAll(/view-transition-name:([^";]+)/g)].map((match) => match[1]);
       assert.equal(new Set(imageNames).size, 4, 'reused screenshots still have unique transition identities');
-      assert.doesNotMatch(collection, /Pratinjau sementara|Gambar yang sama digunakan di beberapa kategori/, 'the requested footer disclaimer is removed');
-      assert.doesNotMatch(collection, /Konten sementara menggunakan gambar dari koleksi proyek/, 'temporary-copy repetition stays out of every card');
+      assert.doesNotMatch(collection, /Temporary preview|The same images are used in multiple categories/, 'the requested footer disclaimer is removed');
+      assert.doesNotMatch(collection, /Temporary content using images from the project collection/, 'temporary-copy repetition stays out of every card');
       assert.deepEqual([...collection.matchAll(/data-project-index="(\d)"/g)].map((match) => Number(match[1])), [0, 1, 2, 3], 'each flying sheet has its own grid destination even with reused assets');
       for (const project of projects.filter((item) => item.category === category.slug)) {
         const card = [...collection.matchAll(/<article class="project-card"[\s\S]*?<\/article>/g)]
@@ -206,8 +206,8 @@ test('folder previews open collections, while only card images and CTA buttons t
         assert.equal(triggers.length, 2, 'only the screenshot and CTA trigger the dialog');
         assert.match(triggers[0], /class="project-card-preview"/);
         assert.match(triggers[1], /class="project-card-action"/);
-        assert.ok(triggers[0].includes(`aria-label="Lihat detail ${project.title}"`));
-        assert.ok(triggers[1].includes(`aria-label="Lihat proyek ${project.title}"`));
+        assert.ok(triggers[0].includes(`aria-label="View details for ${project.title}"`));
+        assert.ok(triggers[1].includes(`aria-label="View project ${project.title}"`));
         for (const trigger of triggers) {
           assert.match(trigger, /type="button"/);
           assert.match(trigger, /aria-haspopup="dialog"/);
@@ -215,15 +215,15 @@ test('folder previews open collections, while only card images and CTA buttons t
         }
         const detail = renderToStaticMarkup(createElement(ProjectPage, { route: resolveProjectRoute(`/${category.slug}/${project.slug}`) }));
         assert.ok(detail.includes(`href="/${category.slug}"`), 'detail can return to its category');
-        assert.ok(detail.includes(`aria-label="Kembali ke koleksi ${category.label}"`));
+        assert.ok(detail.includes(`aria-label="Back to the ${category.label} collection"`));
         assert.ok(detail.includes(project.title));
         assert.doesNotMatch(detail, /collection-heading-category|collection-heading-arrow/, 'oversized headings apply only to collections');
         assert.ok(detail.includes(`view-transition-name:project-${category.slug}-${project.slug}`), 'card and detail share the same image identity');
-        assert.doesNotMatch(detail, /Pratinjau sementara|Gambar yang sama digunakan di beberapa kategori/, 'detail also omits the removed footer disclaimer');
+        assert.doesNotMatch(detail, /Temporary preview|The same images are used in multiple categories/, 'detail also omits the removed footer disclaimer');
       }
     }
     const missing = renderToStaticMarkup(createElement(ProjectPage, { route: resolveProjectRoute('/web-app/missing') }));
-    assert.match(missing, /Halaman tidak ditemukan/);
+    assert.match(missing, /Page not found/);
     assert.match(missing, /href="\/web-app"/);
   } finally { await server.close(); }
 });

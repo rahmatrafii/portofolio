@@ -110,12 +110,21 @@ export const skills = [
 ];
 
 export const biography = [
-  "Saya membangun aplikasi AI dan otomasi yang membantu pekerjaan sehari-hari.",
-  "Dari memahami masalah hingga merangkai model dan antarmuka, saya mencari cara agar teknologi terasa sederhana saat digunakan."
+  "I build AI apps and automation tools that make everyday work easier.",
+  "From understanding the problem to connecting models and interfaces, I focus on making technology simple to use."
 ];
 
 export const resume = {
   url: '/documents/Rahmat-Rafi-Indrayani-CV.pdf',
   fileName: 'Rahmat-Rafi-Indrayani-CV.pdf',
+};
+
+export const contact = {
+  email: { address: 'business.rahmatrafiindrayani@gmail.com', url: 'mailto:business.rahmatrafiindrayani@gmail.com' },
+  whatsapp: { url: 'https://wa.me/62881026908422', number: '0881 0269 08422' },
+  socials: [
+    { name: 'GitHub', handle: '@rahmatrafii', url: 'https://github.com/rahmatrafii', icon: '/icons/contact-github.svg' },
+    { name: 'Instagram', handle: '@rt_rafii', url: 'https://www.instagram.com/rt_rafii/', icon: '/icons/contact-instagram.svg' },
+  ],
 };
 

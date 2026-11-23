@@ -1,5 +1,66 @@
 # Catatan perubahan
 
+## 2026-11-19 - Navbar Contact dan antarmuka berbahasa Inggris
+
+- Navbar menjadi Home, About, Projects dan Contact dengan ikon amplop serta
+  target footer asli. Link Journey dihapus; Education & Experience tetap tampil.
+- Terjemahkan teks runtime Home, galeri, Contact, koleksi, detail dan popup proyek,
+  termasuk alt, label aksesibilitas, metadata serta feedback salin email.
+  Bahasa dokumen menjadi en; nama resmi, aset asli dan URL lama dipertahankan.
+- ResizeObserver navbar juga mengamati root agar perubahan tinggi runway Journey
+  tetap memperbarui posisi Projects/Contact meskipun Journey tidak masuk navbar.
+- npm run check lulus 159 tes dan build produksi. Regresi mencakup urutan navbar,
+  target nyata, perubahan tinggi section sebelumnya dan teks lintas tampilan.
+  QA visual desktop/375px, keyboard dan reduced motion belum tersedia karena
+  browser access host tidak terhubung.
+
+## 2026-11-18 - Kemunculan dan hover Contact lebih halus
+
+- Tambahkan kemunculan native CSS view() untuk heading, email, sosial dan footer;
+  jarak pendek dengan easing lembut, dua rentang khusus untuk email dan sosial.
+  Browser tanpa dukungan tetap statis penuh; mobile memakai gerak lebih pendek.
+- Haluskan pembukaan amplop520–560ms/return360ms, gerak panah/ikon dan underline
+  yang memudar. Bayangan panel ditransisikan lewat opacity; area klik tetap diam.
+- Keyboard membuka konten penuh dan melatch keadaan, reduced motion meniadakan
+  reveal/transform. Tidak menambah timer, listener scroll, RAF atau dependency.
+- npm run check lulus157 tes dan build; CSS runtime memuat view-timeline/guard
+  keyboard dan Contact runtime HTTP200. Pemeriksaan visual desktop/375px,
+  keyboard serta reduced motion belum tersedia karena browser host tidak terhubung.
+
+## 2026-11-18 - Redesign Contact dan email bisnis
+
+- Jadikan business.rahmatrafiindrayani@gmail.com aksi utama pada bidang email
+  lebar dengan amplop SVG interaktif; WhatsApp/GitHub/Instagram menjadi baris
+  tautan terbuka. Judul/copy lebih ringkas, mobile satu kolom, email membungkus.
+- Tambahkan mailto dan tombol salin melalui native Invoker Commands dengan
+  fallback click tunggal serta Async Clipboard. Feedback sukses/gagal terlihat
+  dan diumumkan, dapat diulang, lalu reset2400ms tanpa melepas fokus tombol.
+- Hover/fokus membuka amplop, panah/lingkaran memberi feedback dan permukaan
+  email mengikuti pointer. Reduced motion/touch serta mode keyboard aman;
+  tidak ada loop dekoratif, scheduler scroll atau dependency tambahan.
+- Hidden/inactive/cleanup melepas timer/listener/observer, menolak promise lama
+  serta membersihkan variabel pointer. Nama/alamat/nomor asli dipertahankan.
+- npm run check lulus157 tes dan build. Tes mencakup native command/fallback,
+  izin clipboard ditolak/tidak tersedia, repeat, hidden dan cleanup async.
+  Contact/controller runtime HTTP200; kontras caption5.34:1, sukses6.44:1,
+  gagal6.87:1 dan fokus4.63:1. QA browser desktop/375px, keyboard dan reduced
+  motion belum tersedia karena browser access host tidak terhubung.
+
+## 2026-11-18 - Contact dengan WhatsApp, GitHub dan Instagram
+
+- Tambahkan penutup setelah galeri: judul besar/copy rata kiri, ajakan utama
+  WhatsApp navy, dua baris profil GitHub/Instagram, identitas dan kembali ke atas.
+  Gradasi sky menyambung dari latar akhir galeri; mobile satu kolom.
+- Gunakan Instagram rt_rafii, GitHub rahmatrafii dan nomor WhatsApp asli
+  pengguna dalam format wa.me/62881026908422. Semua memakai anchor native,
+  keterangan tab baru serta fokus keyboard; tidak ada pesan otomatis.
+- Gunakan SVG lokal Primer/Simple Icons dengan notice lisensi. Hover/fokus
+  panah2px/180ms, reduced motion menghapus gerak. Tidak ada driver/dependency baru.
+- npm run check lulus 153 tes dan build produksi; modul Contact/tiga ikon
+  runtime HTTP200. Kontras sekunder pada sky5.35:1, CTA15.41:1 dan fokus4.64:1.
+  QA visual desktop/375px, keyboard dan reduced motion di browser belum dapat
+  dijalankan karena browser access host tidak tersedia.
+
 ## 2026-11-18 - Kontur dan grain statis pada galeri
 
 - Tambahkan dua kelompok kontur SVG biru abu di tepi galeri, opacity5.5%

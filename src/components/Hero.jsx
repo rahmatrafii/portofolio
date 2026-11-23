@@ -20,7 +20,7 @@ export default function Hero({ backgroundRef, heroRef, portraitSourceRef, skillM
       <div className="hero-heading">
         <h1 id="role">AI Engineer</h1>
       </div>
-      <p className="hero-intro">Membangun aplikasi AI dan otomasi untuk memudahkan pekerjaan.</p>
+      <p className="hero-intro">Building AI apps and automation that make work easier.</p>
       <div className="scene" ref={sceneRef}>
         <div className="halo" aria-hidden="true" />
         {skills.map(({ name, icon, speed, depth, style }, index) => (

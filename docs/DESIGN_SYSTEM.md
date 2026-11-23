@@ -1,5 +1,60 @@
 # Acuan desain
 
+## Bahasa Inggris dan navbar Contact (2026-11-19)
+
+Seluruh teks antarmuka berbahasa Inggris, termasuk label tersembunyi, tooltip,
+alt serta pesan sukses/gagal. Bahasa halaman en; nama orang/organisasi, isi
+foto/screenshot dan CV asli dipertahankan. Navbar empat item menjadi Home,
+About, Projects, Contact; ikon Contact berupa amplop outline dengan ukuran dan
+stroke yang sama dengan ikon lain. Journey tetap tampil dalam alur halaman.
+Tata letak, tipografi, warna dan koreografi yang ada tetap menjadi acuan.
+
+## Contact: kemunculan dan hover halus (2026-11-18)
+
+Trigger kemunculan adalah posisi aktual empat kelompok di viewport: heading,
+bidang email, kanal sosial dan footer. CSS view() mengatur opacity/transform
+dengan easing cubic-bezier(.22,1,.36,1), entry0% hingga90% (email85%, sosial80%).
+Jarak24/32/18/12px; bidang email mulai skala .985. Mobile memakai14px/email20px
+dan skala email .99. Setelah masuk, kelompok tetap penuh selama berada di layar;
+scroll balik membalik kemunculan hanya ketika mendekati tepi bawah viewport.
+@supports memeriksa animation-timeline dan animation-range sekaligus. Browser
+tanpa dukungan menampilkan konten statis penuh, tanpa polyfill/driver tambahan.
+
+Hover memakai return360ms dan pembukaan amplop520–560ms. Flap berporos di lipatan,
+surat naik12px dengan rotasi2 derajat dari bawah kertas; ikon amplop naik2px/
+miring3 derajat. Panah bergerak3px, ikon sosial naik2px/skala1.04; seluruh kotak
+tautan tetap diam. Garis bawah memudar300ms; bayangan panel memakai opacity
+pseudo-element, bukan interpolasi box-shadow. Keyboard mendapat feedback setara
+dan langsung membuka seluruh konten; keadaan terbuka dilatch sampai unmount.
+Reduced motion menghapus kemunculan serta gerak hover. Tidak ada timer reveal,
+listener scroll, RAF, blur atau loop dekoratif baru.
+
+## Contact: surat digital dan email bisnis (2026-11-18)
+
+Brief: pengguna meminta email bisnis serta redesign yang lebih modern, bersih
+dan interaktif. Arah: surat digital personal, judul Geist rata kiri dan copy
+di kanan, satu bidang email lebar, lalu tiga tautan sosial dalam baris terbuka.
+Warna tetap surface #f8fbfd, sky #e6f1fc, ink #10263b, muted #506477; bidang
+email memakai #e1f2fc/radius28px dan amplop SVG buatan kode. Email panjang
+memakai overflow-wrap:anywhere, tanpa ellipsis atau pemotongan informasi.
+
+Desktop: [judul56–88px / copy16px], [amplop / alamat22–40px / panah],
+[feedback / salin], [WhatsApp | GitHub | Instagram], lalu footer identitas.
+Konten maksimal1200px; tautan sosial dipisahkan divider, bukan kartu terpisah.
+<=760px menjadi satu kolom, amplop/panah di atas alamat, judul44–64px,
+alamat20–28px. Semua target minimal44px. Gradasi dimulai dari akhir galeri.
+
+Trigger: pointer mouse, hover/fokus/press dan aktivasi salin. Rules: highlight
+putih mengikuti pointer hanya di bidang email, tanpa menyembunyikan konten;
+amplop membuka flap dan menaikkan surat12px/520–560ms saat hover/fokus. Panah3px,
+warna lingkaran halus dan press tombol .97 memberi feedback. Feedback: check + Tersalin
+dan satu role status terlihat, dengan pesan gagal yang mengarahkan ke mailto.
+Loop/mode: tidak ada animasi otomatis; feedback reset2400ms, klik berulang
+mengganti timer. Touch/native keyboard tetap penuh. Reduced motion mematikan
+highlight/transform. Fokus outline3px/offset5px; mask/transparansi tidak
+diterapkan pada konten. Ikon dekoratif ber-alt kosong/aria-hidden. Footer di
+luar main, tanpa klaim ketersediaan kerja atau kecepatan respons.
+
 ## Kontur dan tekstur galeri (2026-11-18)
 
 Atas persetujuan pengguna, gradasi langit galeri dilapisi kontur topografi

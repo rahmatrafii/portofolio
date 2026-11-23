@@ -36,6 +36,6 @@ test('About biography stays concise and retains the AI focus', () => {
   const text = biography.join(' ');
   assert.equal(biography.length, 2);
   assert.ok(text.split(/\s+/).length < originalWords * .8);
-  assert.match(text, /aplikasi AI/);
-  assert.match(text, /otomasi/);
+  assert.match(text, /AI apps/);
+  assert.match(text, /automation/);
 });

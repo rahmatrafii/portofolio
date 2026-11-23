@@ -33,6 +33,8 @@ export function attachNavigation(sections, onUpdate) {
 
   const observer = window.ResizeObserver ? new window.ResizeObserver(measure) : null;
   sections.forEach((section) => observer?.observe(section));
+  // Unlisted sections can still move the project and contact anchors.
+  observer?.observe(document.documentElement);
   window.addEventListener('scroll', scheduleUpdate, { passive: true });
   window.addEventListener('resize', measure, { passive: true });
   measure();

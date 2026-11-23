@@ -13,14 +13,14 @@ const items = [
     icon: <><circle cx="10" cy="6" r="3" /><path d="M4 17v-1a6 6 0 0 1 12 0v1" /></>,
   },
   {
-    id: 'journey',
-    label: 'Journey',
-    icon: <><path d="M4 3v14m0-11h7m-7 8h11" /><circle cx="12" cy="6" r="2" /><circle cx="16" cy="14" r="2" /></>,
-  },
-  {
     id: 'projects',
     label: 'Projects',
     icon: <path d="M2 6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z" />,
+  },
+  {
+    id: 'contact',
+    label: 'Contact',
+    icon: <><rect x="2" y="4" width="16" height="12" rx="2" /><path d="m3 5 7 5 7-5" /></>,
   },
 ];
 
@@ -38,7 +38,7 @@ export default function Header({ active = true }) {
         <span className="marker-dot" aria-hidden="true" />Rahmat Rafi Indrayani
       </span>
       <nav className="navigation pill" aria-label="Main navigation">
-        <a className="brand" href="#home" aria-label="Rafi, kembali ke beranda">
+        <a className="brand" href="#home" aria-label="Rafi, back to home">
           <img src="/icons/rafi-mark.svg" width="32" height="32" alt="" />
         </a>
         <div className="navigation-links">

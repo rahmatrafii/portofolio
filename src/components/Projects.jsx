@@ -67,7 +67,7 @@ function ProjectFolder({ category, open, onToggle, active }) {
           <div className="folder-previews" id={`previews-${category.slug}`} inert={!open} aria-hidden={!open}>
             {entries.map((project, index) => (
               <a className="folder-sheet" href={`/${category.slug}`} key={index} data-sheet-index={index}
-                aria-label={`Lihat semua proyek ${category.label}, pratinjau ${index + 1}`}
+                aria-label={`View all projects in ${category.label}, preview ${index + 1}`}
                 style={{ '--depth': 3 - index, '--slot': (index / 3 * 2 - 1), '--angle': `${index * 2 - 3}deg`, zIndex: index + 1 }}>
                 <span className="folder-sheet-arrival"><span className="folder-sheet-inner">
                   <img src={project.image} alt="" width="960" height="540" loading="lazy" decoding="async" />
@@ -80,7 +80,7 @@ function ProjectFolder({ category, open, onToggle, active }) {
               <FolderSurface slug={category.slug} front />
               <button className="folder-toggle" type="button" onClick={onToggle}
                 aria-expanded={open} aria-controls={`previews-${category.slug}`}
-                aria-label={`${open ? 'Tutup' : 'Buka'} folder ${category.label}, ${entries.length} pratinjau`}
+                aria-label={`${open ? 'Close' : 'Open'} ${category.label} folder, ${entries.length} previews`}
                 style={{ clipPath: `url(#folder-clip-${category.slug})` }}>
                 <span className="folder-emblem" aria-hidden="true"><ProjectCategoryIcon category={category.slug} /></span>
                 <span className="folder-name">{category.label}</span>
@@ -157,7 +157,7 @@ export default function Projects({ active = true, restoredFolder } = {}) {
     <section className="projects" id="projects" aria-labelledby="projects-heading" tabIndex={-1} ref={root}>
       <div className="projects-content">
         <div className="projects-heading">
-          <div><h2 id="projects-heading">My Projects</h2><p>Buka folder untuk melihat koleksi proyek.</p></div>
+          <div><h2 id="projects-heading">My Projects</h2><p>Open a folder to explore the projects.</p></div>
           <PaperPlane stageRef={root} active={active} />
         </div>
         <div className="projects-folders">

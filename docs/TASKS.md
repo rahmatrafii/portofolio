@@ -1,5 +1,46 @@
 # Status proyek
 
+## Navbar Contact dan bahasa Inggris (2026-11-19)
+
+- [x] Home/About/Projects/Contact memakai target nyata; Journey tetap sebagai section.
+- [x] Seluruh copy antarmuka, alt, label aksesibilitas, feedback dan metadata Inggris.
+  Nama resmi, foto/screenshot, CV asli dan URL proyek lama tetap dipertahankan.
+- [x] Observer root memperbarui posisi menu setelah tinggi section sebelumnya berubah.
+- [x] npm run check lulus 159 tes/build, termasuk regresi bahasa dan navigasi.
+- [ ] QA visual desktop/375px, keyboard dan reduced motion: browser access host
+  unavailable. Pemeriksaan render sumber dan build bukan bukti visual.
+
+## Kemunculan dan hover Contact (2026-11-18)
+
+- [x] Native view-timeline pada empat kelompok, feature detection dan fallback utuh.
+- [x] Amplop membuka lebih lembut, return lebih singkat, panah/ikon dan underline halus.
+- [x] Target klik tetap, keyboard melatch konten penuh dan reduced motion statis.
+- [x] npm run check lulus157 tes/build; CSS runtime dan modul Contact terverifikasi.
+- [ ] QA visual/rasa animasi desktop/375px, keyboard dan reduced motion di browser:
+  browser access host unavailable. Build bukan bukti visual atau kelancaran.
+
+## Redesign Contact dengan email bisnis (2026-11-18)
+
+- [x] Email asli menjadi fokus dengan mailto, tombol salin, amplop dan pointer highlight.
+- [x] Susun ulang judul/copy, bidang email dan tiga tautan sosial terbuka.
+- [x] Native command/click fallback, sukses/gagal, repeat, timeout dan cleanup.
+- [x] Responsive email panjang, fokus/press, reduced motion serta inactive/hidden.
+- [x] npm run check:157 tes/build lulus, kontrak email asli dan lifecycle copy
+  diverifikasi, Contact/controller HTTP200. Kontras caption5.34:1/fokus4.63:1.
+- [ ] QA browser desktop/375px, keyboard, clipboard aktual serta reduced motion:
+  browser access host unavailable; simulasi bukan bukti rasa animasi/perangkat.
+
+## Contact dan footer awal (2026-11-18)
+
+- [x] Desain editorial kiri, WhatsApp utama, dua baris profil serta footer.
+- [x] Tiga tujuan asli dari pengguna dikonfigurasi pada portfolio.js.
+- [x] Ikon SVG lokal, label/handle terlihat, anchor native, fokus dan reduced motion.
+- [x] Layout desktop dua kolom/mobile satu kolom dengan gradasi menyambung galeri.
+- [x] npm run check lulus 153 tes dan build; kontrak tiga tujuan asli, anchor
+  kembali, footer di luar main, aset/fokus/semantik diperiksa lewat Node/SSR.
+  Kontras teks sekunder minimum5.35:1; modul dan ikon runtime HTTP200.
+- [ ] QA visual desktop/375px, keyboard dan reduced motion: browser host unavailable.
+
 ## Latar kontur galeri (2026-11-18)
 
 - [x] Kontur organik lokal di dua tepi, tengah lebih samar, opacity .055/.04.

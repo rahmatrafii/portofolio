@@ -7,6 +7,7 @@ import CareerTimeline from './components/CareerTimeline.jsx';
 import Portrait from './components/Portrait.jsx';
 import Projects from './components/Projects.jsx';
 import Gallery from './components/Gallery.jsx';
+import Contact from './components/Contact.jsx';
 import { attachPortraitJourney } from './lib/portraitJourney.js';
 import { attachSmoothScroll } from './lib/smoothScroll.js';
 import { skills } from './data/portfolio.js';
@@ -66,7 +67,7 @@ export default function App({ active = true, navigationRef, restoredFolder } = {
 
   return (
     <>
-      <a className="skip-link" href="#about">Lewati ke konten</a>
+      <a className="skip-link" href="#about">Skip to content</a>
       <Header active={active} />
       <main className="page">
         <div className="intro-journey" ref={journeyRef}>
@@ -83,6 +84,7 @@ export default function App({ active = true, navigationRef, restoredFolder } = {
         <Projects active={active} restoredFolder={restoredFolder} />
         <Gallery scroll={scroll} active={active} />
       </main>
+      <Contact active={active} />
     </>
   );
 }

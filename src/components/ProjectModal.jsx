@@ -22,15 +22,15 @@ export default function ProjectModal({ selection, onClose }) {
       <article className="project-modal-panel">
         <header className="project-modal-header">
           <h2 id="project-modal-title">{project.title}</h2>
-          <button className="project-modal-close" type="button" data-modal-close aria-label="Tutup pratinjau proyek">
+          <button className="project-modal-close" type="button" data-modal-close aria-label="Close project preview">
             <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" /></svg>
           </button>
         </header>
         <div className="project-modal-content">
-          <img className="project-modal-image" src={project.image} width="960" height="540" alt={`Tampilan ${project.title}`} decoding="async" />
+          <img className="project-modal-image" src={project.image} width="960" height="540" alt={`Screenshot of ${project.title}`} decoding="async" />
           <div className="project-modal-details">
-            <section><h3>Tentang proyek</h3><p>Detail proyek akan ditambahkan di sini.</p></section>
-            {project.technologies?.length > 0 && <section><h3>Teknologi</h3><ProjectTechnologies technologies={project.technologies} /></section>}
+            <section><h3>About this project</h3><p>Project details will be added here.</p></section>
+            {project.technologies?.length > 0 && <section><h3>Technologies</h3><ProjectTechnologies technologies={project.technologies} /></section>}
           </div>
         </div>
       </article>

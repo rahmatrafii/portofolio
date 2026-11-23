@@ -6,6 +6,11 @@ judul profesi dan pengantar singkat, navbar berikon mengikuti section aktif, ser
 desktop yang diredam berdasarkan waktu. Hero menargetkan satu layar dengan awan
 fotografis yang bergerak lambat secara otomatis.
 
+Seluruh antarmuka menggunakan bahasa Inggris, termasuk label aksesibilitas dan
+feedback. Navbar berisi Home, About, Projects, Contact; section Education &
+Experience tetap tersedia dalam alur halaman tanpa link Journey di navbar.
+Nama resmi, aset foto/screenshot, CV asli dan URL lama tetap dipertahankan.
+
 Scroll roda mouse/trackpad dihaluskan Lenis. Framer Motion menggerakkan foto dan
 cerita dari satu MotionValue posisi scroll aktual, dengan satu scheduler untuk
 pembaruan Lenis, perhitungan posisi, dan render Motion. Perlambatan singkat setelah
@@ -36,7 +41,7 @@ Sumber aset tercatat di [docs/ASSETS.md](docs/ASSETS.md).
 About desktop memiliki tiga kolom: identitas dan CV di kiri, foto di tengah,
 serta biografi di kanan. Kedua panel teks dibatasi 352px dan merapat ke sisi
 foto, dengan judul nama lebih ringkas dan judul biografi sedikit lebih kuat.
-Pada mobile panel kembali lebar penuh. Tombol navy Unduh CV
+Pada mobile panel kembali lebar penuh. Tombol navy Download CV
 memakai PDF asli pengguna di
 `public/documents/Rahmat-Rafi-Indrayani-CV.pdf` melalui download native.
 URL dan nama unduhan disimpan sebagai `resume` di `src/data/portfolio.js`.
@@ -69,7 +74,7 @@ Pada mobile <=960px, satu garis vertikal menyambung Education sampai Experience.
 Bulatan menyala saat mendekati tengah viewport; cahaya dan ekor bergerak bersama
 scroll, dengan penekanan halus pada konten/logo. Touch tetap native tanpa pin.
 Reduced motion, fokus keyboard, touch >960px dan konten desktop tinggi memakai
-daftar statis lengkap. Navbar Journey menuju `#journey`. Jalur kurva desktop dan
+daftar statis lengkap. Section tetap memiliki ID `journey`. Jalur kurva desktop dan
 berlian kecil mengikuti mockup yang disetujui. Jalur benar-benar berubah bentuk
 saat scroll, dengan satu cahaya menyusuri kurva dan kembali saat scroll dibalik;
 node/teks tetap stabil. Hover ringan pada isi/logo. Enam logo pengguna tersedia;
@@ -159,7 +164,11 @@ menyisakan ruang aman untuk berputar dalam band tanpa memotong teks/folder.
 Klik sampul membuka kipas; lembar menuju koleksi
 kategori, lalu kartu dalam koleksi menuju detail proyek. Escape/klik luar
 menutup folder; hanya satu terbuka. Navbar dan folder mendukung keyboard serta
-reduced motion. Contact tetap disembunyikan sampai kontak asli tersedia.
+reduced motion. Contact setelah Gallery menonjolkan email bisnis asli pengguna,
+dengan tautan mailto dan tombol salin ber-feedback. WhatsApp, GitHub dan Instagram
+berada dalam satu kelompok tautan, diikuti identitas serta kembali ke atas.
+Navbar tetap empat item. Data kontak ada di
+`src/data/portfolio.js`; tautan hanya membuka platform dan tidak mengirim pesan.
 
 Koleksi tersedia di `/web-app`, `/mobile-app`, `/ai-integration`;
 alamat lama `/mobile-app-ai` dan `/web-app-ai`, termasuk detail, membuka koleksi AI yang sama.

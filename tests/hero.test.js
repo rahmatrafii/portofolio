@@ -17,10 +17,10 @@ test('all rendered navigation and hero actions have real destinations and portra
     assert.equal(ids.size, [...html.matchAll(/\bid="([^"]+)"/g)].length, 'IDs must stay unique across all sections');
     for (const [, id] of html.matchAll(/href="#([^"]*)"/g)) assert.ok(ids.has(id), `Missing target #${id}`);
     for (const [, id] of html.matchAll(/aria-(?:controls|labelledby)="([^"]+)"/g)) assert.ok(ids.has(id), `Missing accessible target #${id}`);
-    assert.match(html, /Tentang saya/);
+    assert.match(html, /About me/);
     const aboutHeading = html.match(/<h2 id="about-heading">([\s\S]*?)<\/h2>/)[1]
       .replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
-    assert.equal(aboutHeading, 'Halo, saya Rahmat Rafi Indrayani.', 'full name must retain natural readable spacing');
+    assert.equal(aboutHeading, 'Hi, I’m Rahmat Rafi Indrayani.', 'full name must retain natural readable spacing');
     assert.match(html, /class="marker-dot" aria-hidden="true"><\/span>Rahmat Rafi Indrayani/);
     assert.match(html, /class="about-sky" aria-hidden="true"/, 'birds remain decorative');
     const aboutMarkup = html.match(/<section class="about"[\s\S]*?<\/section>/)[0];
@@ -31,14 +31,15 @@ test('all rendered navigation and hero actions have real destinations and portra
     assert.doesNotMatch(html, /href="#skills"|id="skills"|Lihat eksplorasi|skills-section|project-demo-badge/, 'removed lab and all incoming links must stay absent');
     assert.doesNotMatch(html, /Jelajahi teknologi &amp; ide/);
     assert.ok(html.includes(`href="${resume.url}" download="${resume.fileName}"`), 'CV uses a native download link');
-    assert.match(html, /Unduh CV/);
+    assert.match(html, /Download CV/);
     const cv = readFileSync(new URL(`../public${resume.url}`, import.meta.url));
     assert.equal(cv.subarray(0, 5).toString(), '%PDF-', 'download must reference a real PDF');
-    assert.doesNotMatch(html, />Contact</);
+    assert.match(html, />Contact</);
     assert.match(html, />Projects</);
     assert.equal([...html.matchAll(/<section\b/g)].length, 5);
-    assert.match(html, /href="#journey"/, 'the new timeline has a real navigation target');
+    assert.doesNotMatch(html, /href="#journey"/, 'Journey remains in the page without a navbar link');
     assert.match(html, /id="about"[\s\S]*id="journey"[\s\S]*id="projects"[\s\S]*id="gallery"/, 'Gallery follows Projects without changing the existing section order');
+    assert.match(html, /id="gallery"[\s\S]*<\/main><footer class="contact" id="contact"/, 'contact is a page footer after the gallery and outside main');
     assert.equal([...html.matchAll(/class="navigation-item"/g)].length, 4);
     const careerMarkup = html.match(/<section class="career"[\s\S]*?<\/section>/)[0];
     assert.match(careerMarkup, /class="career-sky" aria-hidden="true"/);
@@ -51,17 +52,17 @@ test('all rendered navigation and hero actions have real destinations and portra
       assert.ok(careerMarkup.includes(`<h3>${chapter.title}</h3>`));
       for (const entry of chapter.entries) assert.ok(careerMarkup.includes(entry.organization));
     }
-    assert.match(careerMarkup, /2024<\/time>–sekarang/);
+    assert.match(careerMarkup, /2024<\/time>–Present/);
     assert.match(careerMarkup, /PKL/);
     assert.equal([...careerMarkup.matchAll(/Developer &amp; Speaker/g)].length, 3);
     for (const id of ['gdgoc', 'mocap', 'weboender']) {
       const entry = careerMarkup.match(new RegExp(`<li class="career-item"[^>]*data-organization="${id}"[\\s\\S]*?</li>`))[0];
       assert.match(entry, /class="career-affiliation">UIN Maulana Malik Ibrahim Malang<\/p>/);
-      assert.match(entry, /class="career-category">Komunitas<\/span>/);
+      assert.match(entry, /class="career-category">Community<\/span>/);
     }
     assert.equal([...careerMarkup.matchAll(/class="career-category"/g)].length, 6, 'categories remain readable text, including PKL');
-    assert.match(careerMarkup, /Perguruan tinggi/);
-    assert.match(careerMarkup, /Sekolah kejuruan/);
+    assert.match(careerMarkup, /University/);
+    assert.match(careerMarkup, /Vocational school/);
     assert.equal([...careerMarkup.matchAll(/<img\b/g)].length, 6, 'all six supplied organization logos are rendered');
     for (const entry of career.flatMap((chapter) => chapter.entries).filter((entry) => entry.logo)) {
       assert.ok(careerMarkup.includes(`src="${entry.logo}"`));
@@ -76,9 +77,9 @@ test('all rendered navigation and hero actions have real destinations and portra
     assert.equal([...html.matchAll(/alt="Rafi"/g)].length, 1, 'announce the shared portrait only once');
     assert.equal([...html.matchAll(/class="portrait-traveler"/g)].length, 1, 'only one photo participates in scroll travel');
     const heroMarkup = html.match(/<section class="hero"[\s\S]*?<\/section>/)[0];
-    assert.doesNotMatch(heroMarkup, /Saya Rafi\.|hero-name|hero-action|Tentang saya/, 'Hero keeps only the role and concise introduction');
+    assert.doesNotMatch(heroMarkup, /Saya Rafi\.|hero-name|hero-action|About me/, 'Hero keeps only the role and concise introduction');
     assert.match(heroMarkup, /<h1 id="role">AI Engineer<\/h1>/);
-    assert.match(heroMarkup, /<p class="hero-intro">Membangun aplikasi AI dan otomasi untuk memudahkan pekerjaan\.<\/p>/);
+    assert.match(heroMarkup, /<p class="hero-intro">Building AI apps and automation that make work easier\.<\/p>/);
     assert.equal([...heroMarkup.matchAll(/class="cloud-track"/g)].length, 2, 'restore both original near/far tracks');
     assert.equal([...heroMarkup.matchAll(/src="\/images\/hero-cloud-bank-2000.webp"/g)].length, 4, 'keep two matching natural-cloud tiles in each track');
     assert.doesNotMatch(heroMarkup, /cloud-drift|cloud-layer-left|cloud-layer-right|\/images\/cloud-(left|right)-/, 'large side cloud banks must not remain in the runtime');

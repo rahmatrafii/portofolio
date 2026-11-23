@@ -1,5 +1,42 @@
 # Arsitektur dan konteks
 
+## Bahasa antarmuka dan navbar (2026-11-19)
+
+`index.html` memakai lang=en. Copy runtime dan label aksesibilitas berbahasa
+Inggris, termasuk feedback clipboard dan halaman proyek yang dibuka langsung.
+Nama resmi organisasi/orang, aset asli serta slug pratinjau lama dipertahankan.
+Navbar memuat Home/About/Projects/Contact; Journey tetap terpasang tanpa link
+navbar. ResizeObserver yang sama mengamati documentElement agar perubahan
+runway section lain menginvalidasi posisi Projects dan Contact yang di-cache.
+
+## Contact di akhir Home (2026-11-18)
+
+Empat data-contact-enter memakai native CSS view-timeline dalam @supports
+animation-timeline + animation-range. Konten default tetap terbaca ketika fitur
+tidak tersedia. Fokus-visible mematikan entry seketika; onFocus React melatch
+data-contact-keyboard agar gerak tidak kembali saat fokus keluar. Reduced motion
+mengalahkan animation/opacity/transform. Tidak ada driver scroll tambahan.
+
+`Contact.jsx` dipasang setelah main di App sebagai footer/landmark halaman,
+setelah galeri. Data `contact` di portfolio.js berisi email bisnis
+business.rahmatrafiindrayani@gmail.com, WhatsApp62881026908422, GitHub rahmatrafii
+dan Instagram rt_rafii; seluruhnya diberikan pengguna. Email memakai mailto;
+tiga platform memakai target blank/rel noopener noreferrer. Tidak ada form,
+pengiriman pesan otomatis atau backend baru.
+`contactCopy.js` mendengarkan command --copy pada target alamat untuk browser
+dengan CommandEvent; browser lama memakai satu fallback click pada tombol.
+Async Clipboard menulis dalam gesture klik. Berhasil/gagal tampil pada satu
+role status di luar tombol dan dibersihkan setelah2400ms. Repeat mengganti
+timer dan membedakan pesan dengan NBSP untuk VoiceOver. Tombol tidak disabled.
+Cleanup/hidden/inactive menolak promise lama serta melepas timer/listener.
+Pointer React hanya menulis dua variabel highlight; geometri dicache saat masuk
+dan ResizeObserver, dengan koreksi scroll aktual tanpa listener scroll/RAF.
+Cleanup melepas observer dan variabel. Envelope/panah memakai transisi CSS,
+tanpa loop. Reduced motion mematikan highlight serta transform.
+Tautan kembali ke #home memakai driver anchor yang sudah ada. Navbar tetap
+empat item agar tata letak ringkasnya terjaga; #contact dapat dikunjungi langsung.
+Footer ikut hidden/inert bersama seluruh App ketika koleksi aktif.
+
 ## Galeri setelah Projects (2026-11-18)
 
 `Gallery.jsx` menampilkan sembilan lapisan dari tujuh foto pengguna, dua diulang
@@ -47,8 +84,8 @@ Portofolio Rafi, AI Engineer, memakai React/JavaScript/Vite dan CSS biasa.
 Identitas langit, portrait, dan enam teknologi dipertahankan. Biografi diringkas
 menjadi dua paragraf sesuai arahan pengguna.
 Hero menargetkan satu layar; awan fotografis menjadi atmosfer dan navbar berikon
-memberi akses Home/About/Journey/Projects. Contact tetap disembunyikan sampai
-data asli tersedia. Section lab navy dan menu Skills tetap dihapus. Pengguna
+memberi akses Home/About/Projects/Contact. Contact/footer memakai empat kontak
+asli yang diberikan pengguna. Section lab navy dan menu Skills tetap dihapus. Pengguna
 mengizinkan konten Projects sementara dari assets/projects, empat per kategori.
 Enam kartu teknologi Hero tetap ada. Tidak ada backend, dependency router,
 database atau panggilan layanan AI.
@@ -66,9 +103,9 @@ aktual dan MotionValue posisi/opacity yang dirender lewat `motion.div`.
 Traveler dekoratif menjadi sibling Hero pada overlay fixed,
 di luar scene dan transform anchor, agar memakai containing block viewport.
 CareerTimeline berada setelah wrapper tersebut dan menerima MotionValue scroll
-yang sama. Projects berada setelah Journey dan menjadi section terakhir.
+yang sama. Projects berada setelah Journey, diikuti Gallery lalu footer Contact.
 
-- `Header.jsx`: ikon outline dan label Home/About/Journey/Projects, logo ke Home, indikator
+- `Header.jsx`: ikon outline dan label Home/About/Projects/Contact, logo ke Home, indikator
   aktif. Render React hanya dipicu perubahan section atau state header.
   Lebar desktop memakai ukuran intrinsik label terpanjang pada empat kolom
   setara; label tidak membungkus, indikator tetap 25%. Pada <=680px, ikon

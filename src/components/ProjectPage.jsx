@@ -8,11 +8,11 @@ export default function ProjectPage({ route, active = true }) {
   const closeProject = useCallback(() => setSelection(null), []);
   const { category, project } = route;
   const found = route.type !== 'not-found';
-  const title = !found ? 'Halaman tidak ditemukan' : project?.title ?? category.label;
+  const title = !found ? 'Page not found' : project?.title ?? category.label;
   const collection = category ? projects.filter((item) => item.category === category.slug) : [];
   const backToCollection = Boolean(project || (!found && category));
   const backHref = backToCollection ? `/${category.slug}` : '/#projects';
-  const backLabel = backToCollection ? `Kembali ke koleksi ${category.label}` : 'Kembali ke portofolio';
+  const backLabel = backToCollection ? `Back to the ${category.label} collection` : 'Back to portfolio';
 
   useEffect(() => { setSelection(null); }, [category?.slug, project?.slug, active]);
 
@@ -35,7 +35,7 @@ export default function ProjectPage({ route, active = true }) {
         <img className="collection-cloud" src="/images/cloud-bank-1000.webp"
           width="1000" height="333" alt="" decoding="async" />
       </div>
-      <a className="skip-link" href="#project-content">Lewati ke konten</a>
+      <a className="skip-link" href="#project-content">Skip to content</a>
       <header className="collection-header">
         <a className="collection-home" href={backHref} aria-label={backLabel} title={backLabel}>
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
@@ -54,14 +54,14 @@ export default function ProjectPage({ route, active = true }) {
             <p className="collection-intro">{project ? project.summary : category.description}</p>
           </div>}
         </div>
-        {!found ? <p>Halaman ini belum tersedia. <a href={category ? `/${category.slug}` : '/#projects'}>Kembali ke koleksi proyek</a>.</p>
+        {!found ? <p>This page is not available yet. <a href={category ? `/${category.slug}` : '/#projects'}>Back to projects</a>.</p>
           : <>
             {project ? <article className="project-detail">
-              <img className="project-detail-image" src={project.image} width="960" height="540" alt={`Tampilan ${project.title}`}
+              <img className="project-detail-image" src={project.image} width="960" height="540" alt={`Screenshot of ${project.title}`}
                 style={{ viewTransitionName: `project-${category.slug}-${project.slug}` }} />
-              <h2>Tentang proyek</h2><p>Detail proyek akan ditambahkan di sini.</p>
+              <h2>About this project</h2><p>Project details will be added here.</p>
               {project.technologies?.length > 0 && <section className="project-detail-technologies">
-                <h2>Teknologi</h2>
+                <h2>Technologies</h2>
                 <ProjectTechnologies technologies={project.technologies} />
               </section>}
             </article> : <div className="project-grid">
@@ -71,7 +71,7 @@ export default function ProjectPage({ route, active = true }) {
                     style={{ viewTransitionName: `project-${category.slug}-${item.slug}` }}
                     loading={index === 0 ? 'eager' : 'lazy'} fetchPriority={index === 0 ? 'high' : undefined} decoding="async" />
                   <button className="project-card-preview" type="button" aria-haspopup="dialog"
-                    onClick={(event) => openProject(item, event)} aria-label={`Lihat detail ${item.title}`} />
+                    onClick={(event) => openProject(item, event)} aria-label={`View details for ${item.title}`} />
                   <div className="project-card-copy">
                     <h2>{item.title}</h2>
                     {!item.temporary && item.summary && <p>{item.summary}</p>}
@@ -80,7 +80,7 @@ export default function ProjectPage({ route, active = true }) {
                         <ProjectTechnologies technologies={item.technologies} compact />
                       </div>}
                       <button className="project-card-action" type="button" aria-haspopup="dialog"
-                        onClick={(event) => openProject(item, event)} aria-label={`Lihat proyek ${item.title}`}>Lihat proyek
+                        onClick={(event) => openProject(item, event)} aria-label={`View project ${item.title}`}>View project
                         <svg className="project-card-arrow" viewBox="0 0 24 24" width="32" height="32" fill="none"
                           stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
                           <path d="M5 12h14m-6-6 6 6-6 6" />

@@ -57,7 +57,7 @@ function CareerEntry({ entry, chapter, focus }) {
               <h4>{entry.organization}</h4>
               <p className="career-period">
                 <time dateTime={entry.start}>{entry.start}</time>
-                {entry.end && <>–{entry.end === 'sekarang' ? entry.end : <time dateTime={entry.end}>{entry.end}</time>}</>}
+                {entry.end && <>–{entry.end === 'Present' ? entry.end : <time dateTime={entry.end}>{entry.end}</time>}</>}
               </p>
             </div>
           </div>
@@ -101,7 +101,7 @@ export default function CareerTimeline({ scroll, active = true }) {
       <div className="career-runway" ref={runwayRef}>
         <div className="career-stage" ref={stageRef}>
           <BirdBackground stageRef={stageRef} scene="career" />
-          <a className="career-skip" href="#home">Kembali ke beranda</a>
+          <a className="career-skip" href="#home">Back to home</a>
           <div className="career-current-chapter" aria-hidden="true">
             <motion.span style={{ opacity: educationOpacity }}>Education</motion.span>
             <motion.span style={{ opacity: experienceOpacity }}>Experience</motion.span>

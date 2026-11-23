@@ -1,5 +1,23 @@
 # Aset visual
 
+## Ikon Contact (2026-11-18)
+
+Amplop pada redesign email adalah SVG inline buatan kode di Contact.jsx,
+dengan flap dan surat sebagai grup terpisah untuk transisi hover/fokus.
+Ilustrasi dekoratif ini bukan logo merek dan tidak memakai imagegen/aset luar.
+
+Tiga SVG monokrom lokal dipakai sebagai gambar dekoratif di samping label
+platform. Bentuk/proporsi merek dipertahankan, tanpa hotlink runtime.
+
+| Runtime | Sumber |
+| --- | --- |
+| public/icons/contact-github.svg | [Primer Octicons mark-github-24](https://github.com/primer/octicons/blob/main/icons/mark-github-24.svg), MIT |
+| public/icons/contact-instagram.svg | [Simple Icons Instagram](https://github.com/simple-icons/simple-icons/blob/develop/icons/instagram.svg), CC0 |
+| public/icons/contact-whatsapp.svg | [Simple Icons WhatsApp](https://github.com/simple-icons/simple-icons/blob/develop/icons/whatsapp.svg), CC0 |
+
+Notice dan lisensi GitHub dicatat di public/icons/THIRD_PARTY_NOTICES.txt.
+Ikon WhatsApp dibalik menjadi putih lewat filter pada gambar28px saja.
+
 ## Latar galeri (2026-11-18)
 
 - `public/images/gallery-contours.svg`: SVG lokal buatan kode, dua kelompok
