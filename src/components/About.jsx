@@ -1,4 +1,4 @@
-import { biography, resume } from '../data/portfolio.js';
+import { biography, profile, resume } from '../data/portfolio.js';
 import { m } from 'framer-motion';
 import Portrait from './Portrait.jsx';
 import BirdBackground from './BirdBackground.jsx';
@@ -17,10 +17,10 @@ export default function About({ portraitTargetRef, aboutStoryRef, aboutDetailsRe
                 </p>
                 <h2 id="about-heading">
                   <span className="about-heading-line about-greeting">Hi, I’m</span>{' '}
-                  <span className="about-heading-line"><span className="about-name-first">Rahmat Rafi</span>{' '}<span className="about-name-last">Indrayani.</span></span>
+                  <span className="about-heading-line"><span className="about-name-first">{profile.givenName}</span>{' '}<span className="about-name-last">{profile.familyName}.</span></span>
                 </h2>
                 <div className="about-actions">
-                  <p className="about-role">AI Engineer</p>
+                  <p className="about-role">{profile.role}</p>
                   <a className="about-download" href={resume.url} download={resume.fileName}>
                     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 15v5h14v-5" /></svg>
                     Download CV

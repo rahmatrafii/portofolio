@@ -1,5 +1,15 @@
 # Status proyek
 
+## Chat portofolio (2026-11-27)
+
+- [x] Panel Home, FAQ lokal, sumber, CV, dan fallback saat AI tidak tersedia.
+- [x] Jeda eksperimen dengan mengomentari pemasangan panel di Home.
+- [x] Konfigurasi Workers AI untuk Gemma 4 dan batas permintaan.
+- [x] `npm run check` lulus 165 tes dan build. Wrangler lokal memverifikasi
+  rute SPA dan API. Chrome desktop dan emulasi 375 px menguji keyboard,
+  reduced motion, unduhan CV, dan fallback dengan respons AI simulasi.
+- [ ] Uji inferensi Gemma melalui akun Cloudflare Workers Free.
+
 ## Performa startup Home (2026-11-26)
 
 - [x] Keluarkan fitur proyeksi layout dan drag yang tidak dipakai dari bundle awal.

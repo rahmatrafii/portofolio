@@ -101,8 +101,38 @@ npm run preview  # Meninjau hasil build secara lokal
 npm run images:optimize # WebP portrait, awan, dan kawanan burung historis dari PNG
 ```
 
-Saat instalasi ulang dari lockfile, gunakan `npm ci`. Proyek tidak membutuhkan
-API key, file `.env`, backend, atau layanan eksternal.
+Saat instalasi ulang dari lockfile, gunakan `npm ci`. Website dapat dijalankan
+tanpa akun Cloudflare atau API key.
+
+### Chat portofolio
+
+Eksperimen **Ask about Rafi** dijeda. Untuk meninjau kembali secara lokal,
+aktifkan import dan render `PortfolioChat` yang dikomentari di `src/App.jsx`.
+`npm run dev` mendukung FAQ seperti `Experience`, `Projects`, `Siapa Rafi?`, dan
+`Unduh CV`. Untuk mencoba pertanyaan bebas dengan Gemma, gunakan akun Cloudflare
+**Workers Free** dan jalankan:
+
+```sh
+npm run build
+npx wrangler@4 login
+npx wrangler@4 dev
+```
+
+Buka URL lokal dari Wrangler (biasanya `http://localhost:8787`). Coba
+`Apa peran Rafi di GDGoC?` atau `What can Rafi tell me about Flutter?`.
+Konfigurasi [wrangler.jsonc](wrangler.jsonc) menyajikan build Vite dan `/api/chat`
+dalam satu origin. Preview menggunakan binding Workers AI akun tersebut, jadi
+permintaan model menghitung kuota Cloudflare. FAQ dan unduhan CV dapat digunakan
+saat kuota habis. [Kuota Workers AI](https://developers.cloudflare.com/workers-ai/platform/pricing/)
+
+Gemma memilih ID catatan dan bahasa dari data publik yang tersedia di
+[src/data/chat.js](src/data/chat.js). Teks dan tautan tampil dari catatan repo.
+Pertanyaan bebas dikirim ke Workers AI dengan maksimal dua pertanyaan sebelumnya.
+Riwayat ada di memori halaman dan log aplikasi tidak menyimpan isi chat. Model
+tidak menerima isi PDF CV atau data kontak langsung dari repo.
+
+Periksa paket Worker tanpa publikasi dengan
+`npx wrangler@4 deploy --dry-run --outdir output/chat-worker-dry-run` setelah build.
 
 ## Peta proyek
 
@@ -139,11 +169,9 @@ Baca [AGENTS.md](AGENTS.md) sebagai aturan agent. Dokumentasi lanjutan:
 - [Status dan pekerjaan berikutnya](docs/TASKS.md)
 - [Catatan perubahan](CHANGELOG.md)
 
-Enam skill lokal dihubungkan ke `.agents/skills/` di laptop ini, termasuk
-Modern Web Guidance sebelum implementasi web sisi klien serta Anti-Slop Design
-yang otomatis dirujuk saat coding antarmuka sesuai aturan proyek.
-Junction tidak masuk Git; cara memulihkannya ada di `docs/SKILLS.md`. Tidak ada
-konfigurasi global agent yang diubah.
+Enam skill proyek dan paket Superpowers terpasang secara lokal di
+`.agents/skills/`. Panduan penerapan dan pemasangan ulang ada di
+[`docs/SKILLS.md`](docs/SKILLS.md).
 
 Home, About, Journey, dan Projects memiliki target nyata. Judul section adalah
 My Projects, dengan tiga folder biru solid: Web Apps, Mobile Apps, AI Integration.

@@ -8,6 +8,7 @@ import Portrait from './components/Portrait.jsx';
 import Projects from './components/Projects.jsx';
 import Gallery from './components/Gallery.jsx';
 import Contact from './components/Contact.jsx';
+// import PortfolioChat from './components/PortfolioChat.jsx'; // Experimental preview paused.
 import { attachPortraitJourney } from './lib/portraitJourney.js';
 import { attachSmoothScroll } from './lib/smoothScroll.js';
 import { skills } from './data/portfolio.js';
@@ -85,6 +86,7 @@ export default function App({ active = true, navigationRef, restoredFolder } = {
         <Gallery scroll={scroll} active={active} />
       </main>
       <Contact active={active} />
+      {/* {active && <PortfolioChat />} */}
     </>
   );
 }

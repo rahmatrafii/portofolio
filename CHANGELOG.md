@@ -1,5 +1,18 @@
 # Catatan perubahan
 
+## 2026-11-27 - Prototipe chat portofolio dengan Gemma
+
+- Siapkan panel Ask about Rafi dengan FAQ lokal, tautan sumber, unduhan CV, serta
+  jawaban Indonesia dan Inggris. Komentari pemasangannya di Home selama eksperimen dijeda.
+- Siapkan Worker Gemma 4 dengan respons berbasis catatan portofolio, batas
+  permintaan dan fallback saat AI tidak tersedia. Proyek Preview tetap ditandai.
+
+## 2026-11-26 - Instalasi skill di workspace
+
+- Ganti enam junction skill dengan salinan fisik lengkap di `.agents/skills/`.
+- Tambahkan 15 skill Superpowers v7.0.2 dan catat cara pemakaiannya di
+  `docs/SKILLS.md`.
+
 ## 2026-11-26 - Progres gambar pada loader awal
 
 - Ganti cincin dengan awan CSS yang bergerak horizontal dan persentase

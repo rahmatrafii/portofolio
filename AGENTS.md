@@ -36,9 +36,10 @@ file tersebut, jangan jadikan runtime atau tempat mengedit fitur baru.
    jangan mengaku telah menerapkannya. Jangan menginstal atau memperbarui skill
    global hanya untuk melewati masalah tersebut.
 
-Folder `.agents/skills/` berisi junction ke instalasi laptop ini dan diabaikan Git.
-Aturan ini adalah instruksi kerja agent, bukan hook yang dapat memaksa editor
-atau perubahan manual menjalankan skill. Jangan mengubah konfigurasi global agent.
+Folder `.agents/skills/` berisi instalasi fisik untuk workspace ini dan diabaikan
+Git. Superpowers tersedia melalui `using-superpowers` dan subskill yang relevan
+dengan tugas. Tetap ikuti routing wajib di atas dan cakupan permintaan pengguna.
+Jangan mengubah konfigurasi global agent.
 
 ## Preferensi review UI/UX
 

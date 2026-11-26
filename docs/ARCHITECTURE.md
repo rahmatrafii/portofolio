@@ -1,5 +1,24 @@
 # Arsitektur dan konteks
 
+## Chat portofolio dengan Gemma (2026-11-27)
+
+Import dan render `PortfolioChat` di `src/App.jsx` dikomentari selama eksperimen
+dijeda. Saat diaktifkan untuk preview, tombol sticky punya ruang sendiri di akhir
+Home supaya Back to top tetap terjangkau. Dialog native mengelola
+fokus dan Escape. Hanya transkrip yang discroll otomatis, dan kontrol cepat
+tetap terlihat. Dialog menyesuaikan viewport visual saat tersedia. Menutup
+dialog atau meninggalkan Home membatalkan fetch dan mengabaikan respons lama.
+
+FAQ dan fakta bilingual berada di `src/data/chat.js`. Endpoint `/api/chat`
+di `worker/chat.js` mengirim fakta publik dan pertanyaan yang panjangnya
+dibatasi ke binding Gemma. Model memilih ID catatan dan bahasa. Setelah
+validasi, Worker merender isi dan tautan dari repo, termasuk status Preview.
+CV tetap memakai unduhan native. Percakapan disimpan di memori UI.
+
+`wrangler.jsonc` menyajikan build Vite dan endpoint pada origin yang sama.
+Saat panel diaktifkan, mode `npm run dev` menjalankan FAQ secara lokal. Preview
+model langsung menggunakan binding Workers AI dari akun Cloudflare yang telah login.
+
 ## Bahasa antarmuka dan navbar (2026-11-19)
 
 `index.html` memakai lang=en. Copy runtime dan label aksesibilitas berbahasa

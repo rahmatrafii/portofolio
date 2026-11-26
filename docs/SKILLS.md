@@ -1,6 +1,6 @@
 # Skill lokal untuk proyek
 
-Inventaris diperbarui 18 November 2026. Sumber personal berada di
+Inventaris diperbarui 26 November 2026. Sumber personal berada di
 `C:/Users/rafi/.config/opencode/skills/`, `C:/Users/rafi/.opencode/skills/`, dan
 `C:/Users/rafi/.codex/skills/`.
 Ponytail juga ditemukan dalam cache plugin Codex versi 5.3.2. Keberadaan berkas
@@ -25,10 +25,10 @@ Skill tambahan yang ditemukan mencakup `caveman`, `banner-design`, `design`,
 `slides`, dan `ui-styling`. Baca metadata dan instruksi aslinya jika tugas
 membutuhkannya. Keberadaan skill bukan alasan menambah pekerjaan di luar scope.
 
-## Discovery lokal
+## Instalasi dan discovery lokal
 
-Enam junction proyek menghubungkan instalasi yang sudah ada, tanpa menyalin atau
-mengubah isi skill:
+Enam skill proyek tersimpan sebagai folder fisik di `.agents/skills/`, termasuk
+skrip, referensi, dan data yang disertakan. Kolom sumber mencatat asal salinan.
 
 | Entry `.agents/skills/` | Sumber |
 | --- | --- |
@@ -43,35 +43,22 @@ Skill review/audit dan skill personal lain dapat dibaca dari direktori sumber
 di atas. Skill plugin seperti Figma, Sites, atau imagegen dipilih hanya ketika
 permintaan memerlukan kemampuannya; ikuti prerequisite masing-masing.
 
-Pada redesign koleksi 16 November 2026, anti-slop-design ditemukan dan dibaca
-di `C:/Users/rafi/.config/opencode/skills/anti-slop-design/SKILL.md` beserta
-referensi arah produk, komponen dan pre-emit checklist. Tidak perlu instalasi
-ulang atau perubahan konfigurasi global untuk menggunakannya.
+Folder instalasi diabaikan Git. Setelah membuat clone baru, salin folder skill
+lengkap dari workspace ini atau pasang dari sumbernya ke `.agents/skills/`.
+Codex memindai direktori tersebut dalam scope repo. Jika skill baru belum
+muncul di pemilih skill, mulai ulang sesi Codex.
 
-Untuk memulihkan junction pada laptop ini, jalankan di root proyek (PowerShell):
+## Menggunakan Superpowers
 
-```powershell
-$links = @{
-  'ponytail' = "$env:USERPROFILE/.config/opencode/skills/ponytail"
-  'ui-ux-pro-max' = "$env:USERPROFILE/.opencode/skills/ui-ux-pro-max"
-  'frontend-design' = "$env:USERPROFILE/.config/opencode/skills/frontend-design"
-  'micro-interactions' = "$env:USERPROFILE/.config/opencode/skills/micro-interactions"
-  'modern-web-guidance' = "$env:USERPROFILE/.codex/skills/modern-web-guidance"
-  'anti-slop-design' = "$env:USERPROFILE/.config/opencode/skills/anti-slop-design"
-}
-New-Item -ItemType Directory -Path .agents/skills -Force | Out-Null
-foreach ($name in $links.Keys) {
-  $entry = Join-Path .agents/skills $name
-  if ((Test-Path "$($links[$name])/SKILL.md") -and !(Test-Path $entry)) {
-    New-Item -ItemType Junction -Path $entry -Target $links[$name]
-  }
-}
-```
+Kelima belas skill dari [obra/superpowers v7.0.2](https://github.com/obra/superpowers/releases/tag/v7.0.2)
+terpasang sebagai folder skill Codex di `.agents/skills/`, dengan lisensi paket
+di `.agents/skills/LICENSE.superpowers`. Instalasi ini memakai direktori
+`skills/` dari rilis tersebut. Mekanisme plugin dan hook Claude Code memerlukan
+instalasi tersendiri pada host itu.
 
-Di komputer lain, sesuaikan lokasi dengan instalasi sebenarnya. Junction masuk
-`.gitignore` karena menunjuk lokasi di luar repo. Jika host menampilkan skill
-bernama sama dua kali, gunakan satu sumber yang terverifikasi; jangan membuat
-salinan tambahan. Jika skill baru belum muncul, mulai ulang sesi Codex.
+Panggil `$using-superpowers` untuk memakai alur paket, atau pilih skill yang
+sesuai seperti `$brainstorming`, `$writing-plans`, atau `$systematic-debugging`.
+Routing proyek tetap berlaku, termasuk skill UI dan web saat mengerjakan frontend.
 
 ## Menggunakan Modern Web Guidance
 
