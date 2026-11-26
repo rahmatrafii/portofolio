@@ -1,16 +1,9 @@
-import { useEffect, useRef } from 'react';
-import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
 import { galleryLayers, galleryPhotos } from '../data/gallery.js';
-import { attachGallery, galleryPose, galleryScrollSpring, galleryPointerSpring } from '../lib/gallery.js';
 
-function GalleryPhoto({ photo, index, progress, viewport, pointerX, pointerY }) {
-  const pose = useTransform([progress, viewport, pointerX, pointerY],
-    ([value, size, x, y]) => galleryPose(value, index, galleryLayers.length, size, x, y));
-  const transform = useTransform(pose, (value) => value.transform);
-  const opacity = useTransform(pose, (value) => value.opacity);
-  const pointerEvents = useTransform(pose, (value) => value.pointerEvents);
+function GalleryPhoto({ photo, index, as: Photo = 'div', style }) {
   return (
-    <motion.div className="gallery-photo" style={{ transform, opacity, pointerEvents, zIndex: index + 1 }}>
+    <Photo className="gallery-photo" style={style}>
       <div className="gallery-frame">
         <div className="gallery-image">
           <img src={`/images/gallery/${photo.name}-960.webp`}
@@ -20,36 +13,56 @@ function GalleryPhoto({ photo, index, progress, viewport, pointerX, pointerY }) 
             width="960" height="1200" loading="lazy" decoding="async" draggable={false} />
         </div>
       </div>
-    </motion.div>
+    </Photo>
   );
 }
 
 export default function Gallery({ scroll, active = true }) {
   const root = useRef(null);
-  const progress = useMotionValue(0);
-  const viewport = useMotionValue({ width: 1440, height: 900 });
-  const pointerX = useMotionValue(0);
-  const pointerY = useMotionValue(0);
-  const easedProgress = useSpring(progress, galleryScrollSpring);
-  const easedX = useSpring(pointerX, galleryPointerSpring);
-  const easedY = useSpring(pointerY, galleryPointerSpring);
-  const indicatorOpacity = useTransform(easedProgress, [0, .16], [1, 0]);
+  const [Scene, setScene] = useState(null);
 
-  useEffect(() => active ? attachGallery({ root: root.current, scroll, progress, viewport, pointerX, pointerY,
-    stop() { easedProgress.stop(); easedX.stop(); easedY.stop(); },
-    settle() { easedProgress.jump(progress.get()); easedX.jump(pointerX.get()); easedY.jump(pointerY.get()); },
-  }) : undefined, [active, scroll, progress, viewport, pointerX, pointerY, easedProgress, easedX, easedY]);
+  useEffect(() => {
+    if (!active || Scene !== null) return;
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let nearby = typeof IntersectionObserver !== 'function';
+    let requested = false;
+    let attached = true;
+
+    function load() {
+      if (!attached || !nearby || preference.matches || requested) return;
+      requested = true;
+      import('./GalleryMotion.jsx').then(({ default: MotionScene }) => {
+        if (attached) setScene(() => MotionScene);
+      }, () => {
+        if (attached) setScene(false);
+      });
+    }
+
+    const observer = nearby ? null : new IntersectionObserver(([entry]) => {
+      nearby = entry.isIntersecting;
+      load();
+    }, { rootMargin: '800px' });
+    observer?.observe(root.current);
+    preference.addEventListener('change', load);
+    load();
+    return () => {
+      attached = false;
+      observer?.disconnect();
+      preference.removeEventListener('change', load);
+    };
+  }, [active, Scene]);
 
   return (
-    <section className="gallery" id="gallery" aria-labelledby="gallery-heading" ref={root}>
+    <section className="gallery" id="gallery" aria-labelledby="gallery-heading" ref={root}
+      data-gallery-reserved={Scene !== false || undefined}>
       <div className="gallery-backdrop" aria-hidden="true" />
       <h2 id="gallery-heading" className="sr-only">Activity gallery</h2>
       <div className="gallery-stage">
-        <motion.span className="gallery-indicator" aria-hidden="true" style={{ opacity: indicatorOpacity }} />
-        <div className="gallery-space">
-          {galleryLayers.map((photo, index) => <GalleryPhoto key={index} photo={photo} index={index}
-            progress={easedProgress} viewport={viewport} pointerX={easedX} pointerY={easedY} />)}
-        </div>
+        {Scene ? <Scene root={root} scroll={scroll} active={active} Photo={GalleryPhoto} /> : (
+          <div className="gallery-space">
+            {galleryLayers.map((photo, index) => <GalleryPhoto key={index} photo={photo} index={index} />)}
+          </div>
+        )}
       </div>
     </section>
   );

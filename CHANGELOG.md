@@ -1,5 +1,40 @@
 # Catatan perubahan
 
+## 2026-11-26 - Progres gambar pada loader awal
+
+- Ganti cincin dengan awan CSS yang bergerak horizontal dan persentase
+  berbasis aset gambar awal yang unik. Reduced motion menampilkan awan statis.
+- Tampilkan 100% saat gambar awal selesai atau setelah empat detik. Pertahankan
+  jeda tampilan 250 ms agar refresh cepat dapat langsung menampilkan halaman.
+
+## 2026-11-26 - Indikator saat halaman mulai dimuat
+
+- Tampilkan indikator HTML setelah 250 ms jika React belum menampilkan halaman.
+  Refresh cepat langsung menampilkan konten, dan reduced motion memakai cincin
+  statis. Sediakan tautan muat ulang jika modul gagal diunduh serta pesan saat
+  JavaScript dinonaktifkan.
+- Verifikasi Chrome desktop dan 375 px dengan modul ditahan 800 ms, refresh
+  cepat, fokus keyboard, reduced motion, dan kondisi gagal.
+
+## 2026-11-26 - Kurangi kerja animasi saat Home dibuka
+
+- Gunakan `LazyMotion` dengan `domAnimation` dan komponen `m` untuk MotionValue.
+  Bundle JavaScript awal turun dari 469 menjadi 414 KB sebelum kompresi.
+- Muat animasi Galeri saat mendekati viewport, dengan markup foto dan tinggi
+  runway tersedia sejak awal agar tujuan Contact tidak bergeser. Reduced motion
+  dan kegagalan pemuatan menampilkan grid statis penuh.
+- Hentikan frame Lenis saat idle. Wheel dan navigasi anchor memakai fase read
+  Motion yang sama hingga posisi scroll halus berhenti.
+
+## 2026-11-26 - Muat awan Hero mobile lebih awal
+
+- Gunakan varian awan 1000 px (97 KB) pada viewport hingga 900 px, termasuk
+  layar dengan DPR tinggi. Desktop tetap memilih varian responsif.
+- Preload satu aset awan mobile dari HTML awal Home. Kunjungan langsung ke
+  koleksi proyek tidak meminta aset Hero. Ukuran tile dan gerak tetap sama.
+- Dalam tiga tes Lighthouse mobile per versi, median LCP turun dari 5,37
+  menjadi 4,18 detik dan transfer awal turun dari 836 menjadi 590 KB.
+
 ## 2026-11-19 - Navbar Contact dan antarmuka berbahasa Inggris
 
 - Navbar menjadi Home, About, Projects dan Contact dengan ikon amplop serta

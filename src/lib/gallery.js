@@ -44,10 +44,12 @@ export function attachGallery({ root, scroll, progress, viewport, pointerX, poin
     const height = window.innerHeight;
     if (![box.top, box.height, width, height].every(Number.isFinite) || box.height <= height || width <= 0 || height <= 0) {
       delete root.dataset.galleryEnhanced;
+      root.dataset.galleryFallback = 'true';
       geometry = undefined;
       stop();
       return;
     }
+    delete root.dataset.galleryFallback;
     geometry = { top: box.top + window.scrollY, height: box.height, viewportHeight: height };
     viewport.set({ width, height });
     update();
@@ -113,6 +115,7 @@ export function attachGallery({ root, scroll, progress, viewport, pointerX, poin
     finePointer.removeEventListener('change', synchronize);
     stop();
     delete root.dataset.galleryEnhanced;
+    delete root.dataset.galleryFallback;
     delete root.dataset.galleryNearby;
   };
 }

@@ -7,10 +7,186 @@
     <meta name="description" content="Rafi is an AI Engineer building AI apps, automation, and simple user experiences." />
     <link rel="icon" type="image/svg+xml" href="/icons/rafi-mark.svg" />
     <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
+    <script>
+      // The same HTML serves project routes, where the Hero does not mount.
+      if (/^\/+$/u.test(location.pathname)) {
+        const cloud = document.createElement('link');
+        cloud.rel = 'preload';
+        cloud.as = 'image';
+        cloud.type = 'image/webp';
+        cloud.media = '(max-width: 900px)';
+        cloud.fetchPriority = 'high';
+        cloud.href = '/images/hero-cloud-bank-1000.webp';
+        document.head.append(cloud);
+      }
+    </script>
     <title>Rafi | AI Engineer</title>
+    <style>
+      body { margin: 0; }
+      #root:empty, .startup-loader, .startup-message {
+        background: linear-gradient(180deg, #9dcbea, #e5f2fa);
+      }
+      #root:empty, .startup-message {
+        min-height: 100vh;
+        min-height: 100dvh;
+      }
+      .startup-loader, .startup-message {
+        box-sizing: border-box;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 12px;
+        padding: 24px;
+        color: #10263b;
+        text-align: center;
+        font: 500 14px system-ui, sans-serif;
+      }
+      .startup-loader {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        animation: startup-delay 250ms step-end;
+      }
+      .startup-loader[hidden] { display: none; }
+      .startup-cloud {
+        width: 72px;
+        height: 32px;
+        background:
+          radial-gradient(circle at 31% 56%, #fff 0 13px, transparent 14px),
+          radial-gradient(circle at 54% 54%, #fff 0 16px, transparent 17px),
+          radial-gradient(ellipse at 72% 72%, #fff 0 17px, transparent 18px);
+      }
+      .startup-value {
+        font-size: 44px;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+      }
+      .startup-progress {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        clip-path: inset(50%);
+      }
+      .startup-message p { margin: 0; }
+      .startup-message a { color: inherit; }
+      @keyframes startup-delay { from { visibility: hidden; } }
+      @keyframes startup-drift {
+        from { transform: translateX(-24px); }
+        to { transform: translateX(24px); }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .startup-cloud { animation: startup-drift 1.6s ease-in-out 250ms infinite alternate; }
+      }
+    </style>
+    <noscript><style>.startup-loader, #root:empty { display: none; }</style></noscript>
+    <script>
+      document.addEventListener('error', ({ target }) => {
+        if (!(target instanceof HTMLScriptElement) || target.type !== 'module') return;
+        function showStartupError() {
+          const root = document.querySelector('#root:empty');
+          if (root) root.append(document.getElementById('startup-error').content.cloneNode(true));
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', showStartupError, { once: true });
+        else showStartupError();
+      }, true);
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <div class="startup-loader">
+      <div class="startup-cloud" aria-hidden="true"></div>
+      <span class="startup-value" aria-hidden="true">0%</span>
+      <span id="startup-label">Loading portfolio…</span>
+      <progress class="startup-progress" aria-labelledby="startup-label" max="100" value="0"></progress>
+    </div>
+    <template id="startup-error">
+      <main class="startup-message">
+        <p>The portfolio could not load.</p>
+        <a href="">Reload page</a>
+      </main>
+    </template>
+    <noscript><main class="startup-message"><p>Enable JavaScript to view the portfolio.</p></main></noscript>
+    <script>
+      {
+        const root = document.getElementById('root');
+        const loader = document.querySelector('.startup-loader');
+        const label = document.getElementById('startup-label');
+        const progress = loader.querySelector('progress');
+        const readout = loader.querySelector('.startup-value');
+        const listeners = new AbortController();
+        let shown = false;
+        let finished = false;
+
+        loader.addEventListener('animationend', (event) => {
+          if (event.target !== loader) return;
+          shown = true;
+          root.inert = true;
+        }, { signal: listeners.signal });
+
+        function setProgress(value) {
+          progress.value = value;
+          readout.textContent = value + '%';
+        }
+
+        function hide() {
+          loader.hidden = true;
+          root.inert = false;
+        }
+
+        function finish() {
+          finished = true;
+          clearTimeout(deadline);
+          setProgress(100);
+          listeners.abort();
+          if (root.childElementCount === 0) {
+            label.textContent = 'Starting portfolio…';
+          } else if (shown && !document.hidden) {
+            // Give 100% a paint before releasing the overlay.
+            requestAnimationFrame(() => requestAnimationFrame(hide));
+          } else hide();
+        }
+
+        const deadline = setTimeout(finish, Math.max(0, 4000 - performance.now()));
+        const mountObserver = new MutationObserver(() => {
+          if (root.childElementCount === 0) return;
+          mountObserver.disconnect();
+          if (root.querySelector('.startup-message')) {
+            clearTimeout(deadline);
+            listeners.abort();
+            hide();
+            return;
+          }
+          if (finished) {
+            hide();
+            return;
+          }
+
+          const images = root.querySelectorAll('.hero img, .collection-cloud, .project-detail-image, .project-card > img[loading="eager"]');
+          const unique = new Map();
+          for (const image of images) unique.set(image.currentSrc || image.src, image);
+          let pending = unique.size;
+          if (pending === 0) {
+            finish();
+            return;
+          }
+          for (const image of unique.values()) {
+            function settle() {
+              image.removeEventListener('load', settle);
+              image.removeEventListener('error', settle);
+              pending--;
+              if (pending === 0) finish();
+              else setProgress(Math.floor((unique.size - pending) * 100 / unique.size));
+            }
+            if (image.complete) settle();
+            else {
+              image.addEventListener('load', settle, { signal: listeners.signal });
+              image.addEventListener('error', settle, { signal: listeners.signal });
+            }
+          }
+        });
+        mountObserver.observe(root, { childList: true });
+      }
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

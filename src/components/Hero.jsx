@@ -3,7 +3,7 @@ import { skills } from '../data/portfolio.js';
 import { attachParallax } from '../lib/parallax.js';
 import CloudBackground from './CloudBackground.jsx';
 import Portrait from './Portrait.jsx';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 
 export default function Hero({ backgroundRef, heroRef, portraitSourceRef, skillMotion, active = true }) {
   const sceneRef = useRef(null);
@@ -29,11 +29,11 @@ export default function Hero({ backgroundRef, heroRef, portraitSourceRef, skillM
             '--card-y': `${parseFloat(style['--card-y']) / 500 * 100}%`,
             '--mobile-card-y': `${parseFloat(style['--mobile-card-y']) / 330 * 100}%`,
           }} key={name}>
-            <motion.div className="skill-entrance" style={skillMotion[index]}>
+            <m.div className="skill-entrance" style={skillMotion[index]}>
               <div className="skill-tile">
                 <img src={icon} alt={name} width="64" height="64" />
               </div>
-            </motion.div>
+            </m.div>
           </div>
         ))}
         <div className="portrait-anchor" ref={portraitSourceRef}>

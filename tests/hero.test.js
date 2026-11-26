@@ -81,6 +81,8 @@ test('all rendered navigation and hero actions have real destinations and portra
     assert.match(heroMarkup, /<h1 id="role">AI Engineer<\/h1>/);
     assert.match(heroMarkup, /<p class="hero-intro">Building AI apps and automation that make work easier\.<\/p>/);
     assert.equal([...heroMarkup.matchAll(/class="cloud-track"/g)].length, 2, 'restore both original near/far tracks');
+    const narrowClouds = heroMarkup.match(/<source media="\(max-width: 900px\)" srcSet="\/images\/hero-cloud-bank-1000\.webp"\s*\/>/gi);
+    assert.equal(narrowClouds?.length, 4, 'all four tiles cap cloud image resolution on narrow viewports');
     assert.equal([...heroMarkup.matchAll(/src="\/images\/hero-cloud-bank-2000.webp"/g)].length, 4, 'keep two matching natural-cloud tiles in each track');
     assert.doesNotMatch(heroMarkup, /cloud-drift|cloud-layer-left|cloud-layer-right|\/images\/cloud-(left|right)-/, 'large side cloud banks must not remain in the runtime');
     assert.doesNotMatch(heroMarkup, /portrait-traveler/, 'the fixed overlay must stay outside the Hero containing blocks');

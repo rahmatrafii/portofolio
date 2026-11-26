@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { motion, motionValue, useMotionValue } from 'framer-motion';
+import { m, motionValue, useMotionValue } from 'framer-motion';
 import Hero from './components/Hero.jsx';
 import About from './components/About.jsx';
 import Header from './components/Header.jsx';
@@ -75,10 +75,10 @@ export default function App({ active = true, navigationRef, restoredFolder } = {
           <About portraitTargetRef={portraitTargetRef} aboutStoryRef={aboutStoryRef} aboutDetailsRef={aboutDetailsRef}
             aboutRunwayRef={aboutRunwayRef} aboutStageRef={aboutStageRef}
             storyStyle={{ x: storyX, y: storyY, opacity: storyOpacity }} detailsStyle={{ x: detailsX, y: detailsY, opacity: detailsOpacity }} />
-          <motion.div className="portrait-traveler" ref={portraitTravelerRef} aria-hidden="true"
+          <m.div className="portrait-traveler" ref={portraitTravelerRef} aria-hidden="true"
             style={{ x: photoX, y: photoY, scale: photoScale, '--portrait-arrival': photoArrival }}>
             <Portrait decorative />
-          </motion.div>
+          </m.div>
         </div>
         <CareerTimeline scroll={scroll} active={active} />
         <Projects active={active} restoredFolder={restoredFolder} />

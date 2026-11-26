@@ -8,7 +8,8 @@ export function attachSmoothScroll(scroll, { LenisClass = Lenis, frameLoop = fra
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let attached = true;
   let lenis;
-  let tick;
+  let wake;
+  let sleep;
   let unsubscribe;
   let pendingNavigation;
   let navigationFocus;
@@ -50,11 +51,11 @@ export function attachSmoothScroll(scroll, { LenisClass = Lenis, frameLoop = fra
 
   function release() {
     cancelNavigation();
-    if (tick) cancel(tick);
+    sleep?.();
     cancel(resize);
     unsubscribe?.();
     lenis?.destroy();
-    lenis = tick = unsubscribe = undefined;
+    lenis = wake = sleep = unsubscribe = undefined;
   }
 
   function synchronize() {
@@ -70,14 +71,31 @@ export function attachSmoothScroll(scroll, { LenisClass = Lenis, frameLoop = fra
       anchors: false,
     });
     lenis = instance;
-    unsubscribe = instance.on('scroll', publish);
-    tick = ({ timestamp }) => {
+    let elapsed = 0;
+    let previousTimestamp;
+    const stopFrames = () => {
+      cancel(tick);
+      previousTimestamp = undefined;
+    };
+    const tick = ({ timestamp, delta }) => {
       if (!attached || instance !== lenis || document.visibilityState === 'hidden') return;
-      instance.raf(timestamp);
+      if (instance.isScrolling !== 'smooth') { stopFrames(); return; }
+      // Lenis takes a clock in milliseconds. Skip idle time when restarting that clock.
+      elapsed += previousTimestamp === undefined ? delta : timestamp - previousTimestamp;
+      previousTimestamp = timestamp;
+      instance.raf(elapsed);
       // Use the position the browser painted, not Lenis's destination or fractional target.
       publish();
+      if (instance.isScrolling !== 'smooth') stopFrames();
     };
-    frameLoop.read(tick, true);
+    const requestFrames = () => frameLoop.read(tick, true);
+    wake = requestFrames;
+    sleep = stopFrames;
+    const offScroll = instance.on('scroll', publish);
+    const offInput = instance.on('virtual-scroll', ({ event, deltaY }) => {
+      if (event.type === 'wheel' && !event.ctrlKey && deltaY) requestFrames();
+    });
+    unsubscribe = () => { offScroll(); offInput(); };
   }
 
   function resize() {
@@ -128,6 +146,7 @@ export function attachSmoothScroll(scroll, { LenisClass = Lenis, frameLoop = fra
         if (pendingNavigation === request) frameLoop.postRender(request.focusFrame);
       },
     });
+    if (lenis?.isScrolling === 'smooth') wake?.();
   }
 
   function keyboard(event) {
@@ -140,6 +159,7 @@ export function attachSmoothScroll(scroll, { LenisClass = Lenis, frameLoop = fra
   }
 
   function releaseInertia() {
+    sleep?.();
     lenis?.stop();
     lenis?.start();
     publish();

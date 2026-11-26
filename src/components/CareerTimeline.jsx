@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { motion, motionValue, useMotionValue, useTransform } from 'framer-motion';
+import { m, motionValue, useMotionValue, useTransform } from 'framer-motion';
 import { career } from '../data/career.js';
 import { attachCareerTimeline } from '../lib/careerTimeline.js';
 import { careerNodeY } from '../lib/careerRoute.js';
@@ -19,20 +19,20 @@ function CareerRoute({ route }) {
   const lightOpacity = useTransform(route, (value) => value?.lightOpacity ?? 1);
 
   return (
-    <motion.svg className="career-route" viewBox={viewBox} preserveAspectRatio="none" aria-hidden="true" style={{ opacity }}>
+    <m.svg className="career-route" viewBox={viewBox} preserveAspectRatio="none" aria-hidden="true" style={{ opacity }}>
       <defs>
-        <motion.linearGradient id="career-travel-light" gradientUnits="userSpaceOnUse" x1={tailX} y1={tailY} x2={headX} y2={headY}>
+        <m.linearGradient id="career-travel-light" gradientUnits="userSpaceOnUse" x1={tailX} y1={tailY} x2={headX} y2={headY}>
           <stop stopColor="#3f8b86" stopOpacity="0" /><stop offset=".6" stopColor="#3f8b86" stopOpacity=".65" /><stop offset="1" stopColor="#42a797" />
-        </motion.linearGradient>
+        </m.linearGradient>
       </defs>
-      <motion.path className="career-route-base" d={path} />
-      <motion.g style={{ opacity: lightOpacity }}>
-        <motion.path className="career-route-aura" d={light} stroke="url(#career-travel-light)" />
-        <motion.path className="career-route-light" d={light} stroke="url(#career-travel-light)" />
-        <motion.circle className="career-light-halo" cx={headX} cy={headY} r="7" />
-        <motion.circle className="career-light-head" cx={headX} cy={headY} r="2.5" />
-      </motion.g>
-    </motion.svg>
+      <m.path className="career-route-base" d={path} />
+      <m.g style={{ opacity: lightOpacity }}>
+        <m.path className="career-route-aura" d={light} stroke="url(#career-travel-light)" />
+        <m.path className="career-route-light" d={light} stroke="url(#career-travel-light)" />
+        <m.circle className="career-light-halo" cx={headX} cy={headY} r="7" />
+        <m.circle className="career-light-head" cx={headX} cy={headY} r="2.5" />
+      </m.g>
+    </m.svg>
   );
 }
 
@@ -44,12 +44,12 @@ function CareerEntry({ entry, chapter, focus }) {
 
   return (
     <li className="career-item" data-chapter={chapter} data-organization={entry.id} style={{ '--career-stop-y': `${careerNodeY(index)}px` }}>
-      <motion.span className="career-node" aria-hidden="true" style={{ opacity: nodeOpacity, scale: nodeScale }}>
-        <motion.span className="career-node-glow" style={{ opacity: focus }} />
-        <span className="career-diamond"><motion.span style={{ opacity: focus }} /></span>
-      </motion.span>
+      <m.span className="career-node" aria-hidden="true" style={{ opacity: nodeOpacity, scale: nodeScale }}>
+        <m.span className="career-node-glow" style={{ opacity: focus }} />
+        <span className="career-diamond"><m.span style={{ opacity: focus }} /></span>
+      </m.span>
       <span className="career-connector" aria-hidden="true" />
-      <motion.div className="career-copy" style={{ opacity: copyOpacity, '--career-focus': focus }}>
+      <m.div className="career-copy" style={{ opacity: copyOpacity, '--career-focus': focus }}>
         <div className="career-content">
           <div className="career-identity">
             {entry.logo && <span className="career-brand" aria-hidden="true"><img src={entry.logo} alt="" width="96" height="44" loading="lazy" /></span>}
@@ -65,7 +65,7 @@ function CareerEntry({ entry, chapter, focus }) {
           {entry.affiliation && <p className="career-affiliation">{entry.affiliation}</p>}
           {(entry.category || entry.note) && <p className="career-meta"><span className="career-category">{entry.category || entry.note}</span></p>}
         </div>
-      </motion.div>
+      </m.div>
     </li>
   );
 }
@@ -103,11 +103,11 @@ export default function CareerTimeline({ scroll, active = true }) {
           <BirdBackground stageRef={stageRef} scene="career" />
           <a className="career-skip" href="#home">Back to home</a>
           <div className="career-current-chapter" aria-hidden="true">
-            <motion.span style={{ opacity: educationOpacity }}>Education</motion.span>
-            <motion.span style={{ opacity: experienceOpacity }}>Experience</motion.span>
+            <m.span style={{ opacity: educationOpacity }}>Education</m.span>
+            <m.span style={{ opacity: experienceOpacity }}>Experience</m.span>
           </div>
           <div className="career-window" ref={viewportRef}>
-            <motion.div className="career-track" ref={trackRef} style={{ x }}>
+            <m.div className="career-track" ref={trackRef} style={{ x }}>
               <CareerRoute route={route} />
               {career.map((chapter) => (
                 <div className="career-group" key={chapter.id}>
@@ -117,7 +117,7 @@ export default function CareerTimeline({ scroll, active = true }) {
                   </ol>
                 </div>
               ))}
-            </motion.div>
+            </m.div>
           </div>
         </div>
       </div>

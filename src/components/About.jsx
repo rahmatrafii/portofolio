@@ -1,5 +1,5 @@
 import { biography, resume } from '../data/portfolio.js';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import Portrait from './Portrait.jsx';
 import BirdBackground from './BirdBackground.jsx';
 
@@ -11,7 +11,7 @@ export default function About({ portraitTargetRef, aboutStoryRef, aboutDetailsRe
           <BirdBackground stageRef={aboutStageRef} />
           <div className="about-content">
             <div className="about-identity" ref={aboutStoryRef}>
-              <motion.div className="about-panel-inner" style={storyStyle}>
+              <m.div className="about-panel-inner" style={storyStyle}>
                 <p className="section-label">
                   <span className="section-label-line" aria-hidden="true" />About me
                 </p>
@@ -27,7 +27,7 @@ export default function About({ portraitTargetRef, aboutStoryRef, aboutDetailsRe
                     <span className="about-download-format">PDF</span>
                   </a>
                 </div>
-              </motion.div>
+              </m.div>
             </div>
             <figure className="about-portrait" aria-hidden="true">
               <div className="about-portrait-anchor" ref={portraitTargetRef}>
@@ -35,12 +35,12 @@ export default function About({ portraitTargetRef, aboutStoryRef, aboutDetailsRe
               </div>
             </figure>
             <div className="about-story" ref={aboutDetailsRef}>
-              <motion.div className="about-panel-inner" style={detailsStyle}>
+              <m.div className="about-panel-inner" style={detailsStyle}>
                 <h3 className="about-lead">Making AI easier to use.</h3>
                 <div className="about-bio">
                   {biography.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
                 </div>
-              </motion.div>
+              </m.div>
             </div>
           </div>
         </div>

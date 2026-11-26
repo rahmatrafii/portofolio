@@ -37,17 +37,24 @@ function environment(t, { reduced = false, hidden = false } = {}) {
     ? { scrollPaddingTop: '80px' } : { scrollMarginTop: '16px' };
   const instances = [];
   class MockLenis {
-    constructor(options) { this.options = options; this.handlers = new Set(); this.times = []; this.targets = []; this.targetScroll = browser.scrollY; instances.push(this); }
-    on(type, handler) { assert.equal(type, 'scroll'); this.handlers.add(handler); return () => this.handlers.delete(handler); }
-    emit() { this.handlers.forEach((handler) => handler({ scroll: 9999 })); }
+    constructor(options) { this.options = options; this.handlers = new Map(); this.times = []; this.targets = []; this.targetScroll = browser.scrollY; instances.push(this); }
+    on(type, handler) { this.handlers.set(type, handler); return () => this.handlers.delete(type); }
+    emit() { this.handlers.get('scroll')?.({ scroll: 9999 }); }
+    wheel(y, { ctrlKey = false, type = 'wheel' } = {}) {
+      this.handlers.get('virtual-scroll')?.({ event: { type, ctrlKey }, deltaY: y - browser.scrollY });
+      if (ctrlKey || type !== 'wheel') return;
+      this.pendingY = y;
+      this.isScrolling = 'smooth';
+    }
     raf(timestamp) {
       this.times.push(timestamp);
       if (this.pendingY !== undefined) browser.scrollY = this.pendingY;
       this.emit();
+      if (this.settled) this.isScrolling = false;
     }
     resize() { this.resized = (this.resized ?? 0) + 1; this.targetScroll = browser.scrollY; }
-    scrollTo(target, options) { this.targets.push(target); this.navigationOptions = options; }
-    stop() { this.stops = (this.stops ?? 0) + 1; this.pendingY = undefined; this.targetScroll = browser.scrollY; }
+    scrollTo(target, options) { this.targets.push(target); this.navigationOptions = options; this.isScrolling = options.immediate ? false : 'smooth'; }
+    stop() { this.stops = (this.stops ?? 0) + 1; this.pendingY = undefined; this.targetScroll = browser.scrollY; this.isScrolling = false; }
     start() { this.starts = (this.starts ?? 0) + 1; }
     destroy() { this.destroyed = true; this.handlers.clear(); }
   }
@@ -75,7 +82,7 @@ function environment(t, { reduced = false, hidden = false } = {}) {
   function frame(timestamp = 100) {
     [...reads].forEach((callback) => {
       if (!persistent.has(callback)) reads.delete(callback);
-      callback({ timestamp });
+      callback({ timestamp, delta: 16 });
     });
     [...postRenders].forEach((callback) => { postRenders.delete(callback); callback(); });
   }
@@ -125,7 +132,7 @@ test('project navigation can pause, restore and resume the shared scroll driver 
   assert.equal(e.value(), 3200);
   e.navigation.resume();
   assert.equal(e.instances.length, 2);
-  assert.equal(e.reads.size, 1);
+  assert.equal(e.reads.size, 0);
   e.navigation.restore(3400);
   assert.equal(e.instances[1].targets.at(-1), 3400);
   assert.equal(e.instances[1].navigationOptions.immediate, true);
@@ -134,7 +141,7 @@ test('project navigation can pause, restore and resume the shared scroll driver 
   for (const method of ['pause', 'resume', 'restore']) assert.equal(e.navigation[method], undefined);
 });
 
-test('Lenis uses Motion read frames and publishes actual native positions without a second interpolator', (t) => {
+test('Lenis drives only smooth scroll, publishing actual positions and skipping idle time', (t) => {
   const e = environment(t);
   e.attach();
   const instance = e.instances[0];
@@ -144,13 +151,25 @@ test('Lenis uses Motion read frames and publishes actual native positions withou
   assert.equal(instance.options.lerp, .18);
   assert.equal(instance.options.anchors, false, 'one accessible anchor handler owns navigation');
   assert.equal(e.value(), 125);
-  instance.pendingY = 201;
+  assert.equal(e.reads.size, 0);
+  instance.wheel(201, { type: 'touchmove' });
+  instance.wheel(201, { ctrlKey: true });
+  assert.equal(e.reads.size, 0, 'native touch and browser zoom do not wake Lenis');
+  instance.wheel(201);
   e.frame(1234);
-  assert.deepEqual(instance.times, [1234], 'Motion timestamps are forwarded in milliseconds');
+  assert.deepEqual(instance.times, [16]);
   assert.equal(e.value(), 201, 'publish the browser position instead of the emitted destination');
+  assert.equal(e.reads.size, 1, 'inertia continues after the input stops');
+  instance.settled = true;
+  e.frame(1250);
+  assert.equal(e.reads.size, 0);
   e.nativeScroll(345);
   assert.equal(e.value(), 345, 'native keyboard, touch and scrollbar scrolling still update the source');
-  assert.equal(e.reads.size, 1);
+  assert.equal(e.reads.size, 0);
+  instance.wheel(410);
+  e.frame(20000);
+  assert.deepEqual(instance.times, [16, 32, 48], 'the idle gap is not elapsed animation time');
+  assert.equal(e.value(), 410);
 });
 
 test('reduced motion and hidden tabs release Lenis, retain native fallback and resume from the actual restored position', (t) => {
@@ -162,18 +181,19 @@ test('reduced motion and hidden tabs release Lenis, retain native fallback and r
   assert.equal(e.value(), 400);
   e.motion(false);
   const instance = e.instances[0];
+  instance.wheel(440);
   assert.equal(e.reads.size, 1);
   const staleFrame = [...e.reads][0];
   e.visibility('hidden');
   assert.ok(instance.destroyed);
   assert.equal(e.reads.size, 0);
-  staleFrame({ timestamp: 9999 });
+  staleFrame({ timestamp: 9999, delta: 16 });
   assert.deepEqual(instance.times, []);
   e.browser.scrollY = 620;
   e.visibility('visible');
   assert.equal(e.value(), 620);
   assert.equal(e.instances.length, 2);
-  staleFrame({ timestamp: 10000 });
+  staleFrame({ timestamp: 10000, delta: 16 });
   assert.equal(e.instances[1].times.length, 0, 'a stale frame cannot tick the replacement instance');
   e.motion(true);
   assert.ok(e.instances[1].destroyed);
@@ -192,6 +212,7 @@ test('fragment navigation keeps the hash and defers focus until completion and M
   assert.deepEqual(e.history, ['#about']);
   assert.deepEqual(focusCalls, [], 'About focus must not hide the traveling portrait');
   const options = e.instances[0].navigationOptions;
+  assert.equal(e.reads.size, 1, 'a smooth anchor starts the same read driver');
   assert.equal(options.duration, .9);
   assert.equal(options.lock, false, 'user input may interrupt the route');
   assert.deepEqual([0, .25, .5, .75, 1].map(options.easing), [0, .0625, .5, .9375, 1]);
@@ -214,7 +235,7 @@ test('pressing CV holds the current scroll position and one click keeps the nati
   const instance = e.instances[0];
   const cv = { blur() { throw new Error('CV focus must not be removed to repair scroll'); } };
   e.page.activeElement = cv;
-  instance.pendingY = 900;
+  instance.wheel(900);
   assert.equal(e.pressResume().defaultPrevented, false);
   assert.equal(instance.stops, 1);
   assert.equal(instance.starts, 1);
@@ -227,7 +248,7 @@ test('pressing CV holds the current scroll position and one click keeps the nati
   assert.equal(e.value(), 125, 'residual wheel inertia cannot move the target between press and release');
   e.nativeScroll(0); e.frame();
   assert.equal(e.value(), 0, 'the next manual reverse scroll remains connected to the shared source');
-  assert.equal(e.reads.size, 1);
+  assert.equal(e.reads.size, 0);
 });
 
 test('a CV press cancels an unfinished anchor handoff without stealing download focus', (t) => {
@@ -258,7 +279,7 @@ test('CV remains a native link in reduced motion and a secondary press does not 
   assert.equal(e.reads.size, 0);
   e.motion(false);
   const instance = e.instances[0];
-  instance.pendingY = 300;
+  instance.wheel(300);
   e.pressResume(2); e.frame();
   assert.equal(instance.stops, undefined);
   assert.equal(e.value(), 300);
@@ -268,7 +289,7 @@ test('native navigation keys cancel wheel inertia without intercepting editing o
   const e = environment(t);
   e.attach();
   const instance = e.instances[0];
-  instance.pendingY = 900;
+  instance.wheel(900);
   assert.equal(e.key('PageDown').defaultPrevented, false);
   assert.equal(instance.stops, 1);
   assert.equal(instance.starts, 1);
@@ -384,7 +405,7 @@ test('Back and Forward restoration cancel an old smooth target without overridin
   e.attach();
   const instance = e.instances[0];
   for (const restored of [60, 470]) {
-    instance.pendingY = 900;
+    instance.wheel(900);
     const event = new Event('popstate', { cancelable: true });
     e.browser.dispatchEvent(event);
     assert.equal(event.defaultPrevented, false, 'browser history and scroll restoration remain native');
@@ -392,7 +413,7 @@ test('Back and Forward restoration cancel an old smooth target without overridin
     e.frame();
     assert.equal(e.value(), restored, 'the old animation must not pull the browser away from the restored entry');
     assert.equal(instance.targetScroll, restored, 'the next wheel event starts from restored position even if its native event was skipped');
-    assert.equal(e.reads.size, 1, 'history alignment is a one-off read on the existing Motion clock');
+    assert.equal(e.reads.size, 0, 'the one-off history read leaves no live scroll loop');
   }
   assert.equal(instance.stops, 2);
   assert.equal(instance.starts, 2);
@@ -402,6 +423,7 @@ test('resize, pageshow and StrictMode cleanup do not retain stale frames or list
   const e = environment(t);
   const cleanup = e.attach();
   const first = e.instances[0];
+  first.wheel(850);
   const oldFrame = [...e.reads][0];
   e.browser.dispatchEvent(new Event('resize'));
   assert.equal(first.resized, 1);
@@ -415,10 +437,11 @@ test('resize, pageshow and StrictMode cleanup do not retain stale frames or list
   assert.equal(e.listeners.size, 0);
   oldFrame({ timestamp: 800 });
   const secondCleanup = e.attach();
+  e.instances[2].wheel(950);
   e.frame(900);
-  assert.deepEqual(e.instances[2].times, [900]);
+  assert.deepEqual(e.instances[2].times, [16]);
   oldFrame({ timestamp: 1000 });
-  assert.deepEqual(e.instances[2].times, [900]);
+  assert.deepEqual(e.instances[2].times, [16]);
   secondCleanup();
   assert.equal(e.reads.size, 0);
   assert.equal(e.listeners.size, 0);

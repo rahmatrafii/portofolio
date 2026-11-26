@@ -217,6 +217,9 @@ Use case: photorealistic-natural. Asset type: transparent mobile background floc
 - Runtime public/images/hero-cloud-bank-1000.webp (97.468 byte) dan
   hero-cloud-bank-2000.webp (344.022 byte), WebP quality 80/alphaQuality 100.
   Regenerasi: npm run images:optimize.
+- Pada viewport hingga 900 px, keempat tile memakai varian 1000 px. HTML
+  Home memulai preload varian itu sebelum React merender Hero. Viewport lebih
+  lebar tetap memakai `srcset` responsif berdasarkan lebar layar dan DPR.
 - Dua track/tile, geometri, kecepatan dan lifecycle lama tetap. File cloud-bank
   lama dipertahankan untuk header koleksi agar perubahan terbatas ke section 1.
 - Prompt lengkap: [hero-clouds-natural.md](prompts/hero-clouds-natural.md).

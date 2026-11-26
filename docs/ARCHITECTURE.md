@@ -44,6 +44,14 @@ sesuai persetujuan. Acuan adalah `audit-animasi-interaksi-galeri.md` dan kode
 galeri publik di https://ekawahyu-portofolio.vercel.app/ yang diperiksa untuk
 melengkapi parameter yang belum terukur pada audit.
 
+Markup foto tersedia sejak Home dirender. `GalleryMotion.jsx` dimuat ketika
+galeri mendekati viewport dengan margin 800 px, selama gerak diizinkan.
+CSS menyediakan tinggi 220vh sejak awal pada mode animasi agar Contact tidak
+bergeser saat controller dipasang. Reduced motion, geometri gagal, atau
+gagal memuat modul memakai grid penuh. Browser tanpa IntersectionObserver
+memuat controller segera. Runtime memakai `LazyMotion` dengan `domAnimation`
+untuk menghubungkan MotionValue ke DOM tanpa fitur drag atau proyeksi layout.
+
 Trigger: scroll aktual App dan pointer mouse. Rules: offset scroll start 30%
 sampai end end; spring progres stiffness 80/damping 30/restDelta .0001, lalu
 pemetaan .14–1.02. Setiap foto mendapat jendela .55 dengan awal index/9*.45.
@@ -99,7 +107,10 @@ dinonaktifkan selama halaman proyek tampil. Tidak ada dependency router baru.
 Header fixed berada di luar main. `App` membungkus Hero/About dalam
 `.intro-journey`, menyimpan ref anchor/traveler/identity/details/runway/stage, dan memasang
 controller foto serta driver smooth scroll. App memiliki satu MotionValue scroll
-aktual dan MotionValue posisi/opacity yang dirender lewat `motion.div`.
+aktual dan MotionValue posisi/opacity yang dirender lewat `m.div`. Lenis memulai
+frame read Motion saat wheel halus atau navigasi anchor dan berhenti ketika
+gerak selesai. Jam animasinya mengabaikan jeda idle agar input berikutnya
+tidak melompat. Posisi scroll native tetap dipublikasikan dari event scroll.
 Traveler dekoratif menjadi sibling Hero pada overlay fixed,
 di luar scene dan transform anchor, agar memakai containing block viewport.
 CareerTimeline berada setelah wrapper tersebut dan menerima MotionValue scroll

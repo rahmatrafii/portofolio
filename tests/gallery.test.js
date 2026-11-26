@@ -160,6 +160,7 @@ test('reduced motion, hidden tabs, invalid geometry and pointer modality have sa
   e.reduce(false);
   e.failGeometry();
   assert.equal(e.root.dataset.galleryEnhanced, undefined);
+  assert.equal(e.root.dataset.galleryFallback, 'true', 'invalid geometry releases the reserved runway for the static grid');
   assert.ok(e.stopped() > 0);
 });
 
@@ -200,11 +201,13 @@ test('Gallery renders nine passive photos from seven real sources, with native h
   try {
     const { default: Gallery } = await server.ssrLoadModule('/src/components/Gallery.jsx');
     const markup = renderToStaticMarkup(createElement(Gallery, { scroll: motionValue(0) }));
+    assert.match(markup, /data-gallery-reserved="true"/, 'reserve the animation runway before loading the scene');
+    assert.doesNotMatch(markup, /gallery-indicator/, 'wait to mount the motion scene until the gallery is nearby');
     assert.equal([...markup.matchAll(/<img\b/g)].length, 9);
     assert.equal([...markup.matchAll(/alt=""/g)].length, 2);
     assert.doesNotMatch(markup, /<button|<a\b|tabindex|role="button"/);
     const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
-    assert.match(css, /height: 220vh/);
+    assert.match(css, /\.gallery\[data-gallery-reserved\]:not\(\[data-gallery-fallback\]\),\s*\.gallery\[data-gallery-enhanced="true"\] \{ height: 220vh; \}/);
     assert.match(css, /perspective: 1200px/);
     assert.match(css, /perspective: 900px/);
     assert.match(css, /transform 700ms cubic-bezier\(0, 0, \.2, 1\)/);

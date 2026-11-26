@@ -1,5 +1,21 @@
 # Status proyek
 
+## Performa startup Home (2026-11-26)
+
+- [x] Keluarkan fitur proyeksi layout dan drag yang tidak dipakai dari bundle awal.
+- [x] Tunda modul animasi Galeri dengan tinggi runway tetap selama aktivasi.
+- [x] Pertahankan pengukuran geometri Journey sejak awal untuk anchor dan Back.
+- [x] Aktifkan frame Lenis hanya untuk wheel halus dan navigasi anchor.
+- [x] `npm run check` lulus 159 tes dan build produksi.
+
+## Performa awan Hero mobile (2026-11-26)
+
+- [x] Batasi aset awan pada 1000 px untuk viewport hingga 900 px.
+- [x] Preload aset awan mobile pada kunjungan Home tanpa memuatnya di rute koleksi.
+- [x] `npm run check` lulus 159 tes dan build produksi.
+- [x] Chrome desktop/375 px memverifikasi geometri, fokus keyboard dan reduced
+  motion. Mobile memulai satu unduhan awan sebelum React merender Hero.
+
 ## Navbar Contact dan bahasa Inggris (2026-11-19)
 
 - [x] Home/About/Projects/Contact memakai target nyata; Journey tetap sebagai section.
