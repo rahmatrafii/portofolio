@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { attachProjectModal } from '../lib/projectModal.js';
-import ProjectTechnologies from './ProjectTechnologies.jsx';
+import ProjectDetails from './ProjectDetails.jsx';
+import ProjectGallery from './ProjectGallery.jsx';
 
 export default function ProjectModal({ selection, onClose }) {
   const root = useRef(null);
@@ -27,10 +28,9 @@ export default function ProjectModal({ selection, onClose }) {
           </button>
         </header>
         <div className="project-modal-content">
-          <img className="project-modal-image" src={project.image} width="960" height="540" alt={`Screenshot of ${project.title}`} decoding="async" />
+          <ProjectGallery key={project.slug} project={project} imageClassName="project-modal-image" />
           <div className="project-modal-details">
-            <section><h3>About this project</h3><p>Project details will be added here.</p></section>
-            {project.technologies?.length > 0 && <section><h3>Technologies</h3><ProjectTechnologies technologies={project.technologies} /></section>}
+            <ProjectDetails project={project} heading="h3" />
           </div>
         </div>
       </article>

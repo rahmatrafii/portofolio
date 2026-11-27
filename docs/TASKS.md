@@ -16,8 +16,12 @@
 
 ## Dalam antrean
 
-- [ ] Ganti konten pratinjau Projects saat nama, ringkasan, dan screenshot asli
-  tersedia. Tentukan kebutuhan skema CMS setelah isi detail ditetapkan.
+- [x] Isi Web Apps dengan konsep Sesi Coffee dan Rafniture pada data lokal.
+  Mobile Apps dan AI Integration menunggu proyek.
+- [x] Siapkan skema dan menu Projects di Sanity Studio untuk tiga koleksi,
+  dua tujuan proyek, serta detail khusus AI.
+- [x] Hubungkan Projects ke Sanity dan publikasikan Sesi Coffee serta Rafniture
+  sebagai dua prototipe desain dalam koleksi Web Apps.
 - [ ] Jika eksperimen chat dilanjutkan, verifikasi inferensi Gemma melalui
   Cloudflare Workers. Panel chat di Home sedang dijeda.
 - [ ] Saat ada perubahan animasi berikutnya, cek kenyamanan gerak dengan mouse,

@@ -20,7 +20,7 @@ serta `src/main.jsx`. Vercel menyajikan hasil build Vite. Baseline
   `projectNavigation.js` dan `projectTransition.js`. Koleksi membuka
   `ProjectModal.jsx` dengan dialog native tanpa mengubah URL. URL detail lama
   tetap dikenali saat dibuka langsung. Data kartu dan screenshot berasal dari
-  `src/data/projects.js`.
+  Sanity, dengan cadangan di `src/data/projects.js`.
 
 ## Konten Sanity
 
@@ -40,6 +40,15 @@ Studio memakai konfigurasi dan skema di `studio/`. Galeri mengikuti urutan CMS
 dan membangun URL gambar Sanity dari asset, crop, dan hotspot. Daftar published
 kosong menyembunyikan Galeri. Satu foto memakai tampilan statis. Untuk lebih
 dari satu, panjang ruang scroll mengikuti jumlah foto sampai batas 12.
+
+Studio Projects memakai dokumen `project`. Kategori mengatur koleksi, sementara
+tujuan menentukan apakah editor menampilkan `problemStory` atau `practiceStory`.
+`aiDetails` melengkapi kedua format untuk AI Integration. Router mengambil
+daftar Published melalui `sanityProjects.js` untuk Home maupun URL langsung.
+Data yang tiba saat transisi folder dipasang setelah transisi selesai. Respons
+kosong berlaku sebagai daftar kosong. Respons gagal atau tidak valid memakai
+`src/data/projects.js`. Renderer memilih cerita aktif berdasarkan `purpose`,
+karena menyembunyikan field di Studio mempertahankan nilai lama pada dokumen.
 
 Contact memvalidasi nilai sebelum menyusun tautan. Tombol salin membaca teks
 alamat yang terpasang di DOM. `contactCopy.js` memakai perintah native atau

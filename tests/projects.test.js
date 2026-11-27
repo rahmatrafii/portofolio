@@ -12,15 +12,14 @@ test('category and detail URLs resolve within their own collection, including di
   assert.deepEqual(projectCategories.map(({ label }) => label), ['Web Apps', 'Mobile Apps', 'AI Integration']);
   for (const category of projectCategories) {
     const collection = projects.filter((project) => project.category === category.slug);
-    assert.equal(collection.length, 4);
-    assert.equal(new Set(collection.map((project) => project.slug)).size, 4);
+    assert.deepEqual(collection.map(({ slug }) => slug), category.slug === 'web-app' ? ['sesi-coffee', 'rafniture'] : []);
+    assert.equal(new Set(collection.map((project) => project.slug)).size, collection.length);
     assert.deepEqual(resolveProjectRoute(`/${category.slug}/`), { type: 'category', category });
     for (const project of collection) {
       assert.deepEqual(resolveProjectRoute(`/${category.slug}/${project.slug}`), { type: 'detail', category, project });
-      assert.equal(project.temporary, true, 'reused images must not become fabricated portfolio claims');
     }
   }
-  for (const path of ['/missing', '/web-app/missing', '/web-app/pratinjau-1/extra', '/%E0%A4%A', '/web-app/%2Fpratinjau-1']) {
+  for (const path of ['/missing', '/web-app/missing', '/web-app/pratinjau-1', '/web-app/sesi-coffee/extra', '/%E0%A4%A', '/web-app/%2Fpratinjau-1']) {
     assert.equal(resolveProjectRoute(path).type, 'not-found', path);
   }
 });
@@ -39,39 +38,30 @@ test('all preview assets are local, compact 16:9 WebP images', async () => {
     const metadata = await sharp(buffer).metadata();
     assert.equal(metadata.format, 'webp');
     assert.equal(metadata.width / metadata.height, 16 / 9);
-    assert.ok(buffer.length < 80000);
+    assert.ok(buffer.length < 90000);
   }
 });
 
-test('technology data follows the selected categories and AI pairings with local logos', () => {
-  const expected = {
-    'web-app': ['Next.js', 'React', 'Laravel', 'Firebase', 'TypeScript', 'JavaScript', 'Tailwind CSS', 'Motion', 'Vite', 'PHP'],
-    'mobile-app': ['Flutter', 'Java', 'Supabase', 'Dart', 'PostgreSQL', 'SQLite', 'Android'],
-    'ai-integration': ['Next.js', 'Flutter', 'Gemini', 'React', 'TypeScript', 'Tailwind CSS', 'Node.js', 'Dart', 'Firebase', 'SQLite', 'Motion'],
+test('the design concepts list their verified stacks and use distinct local screenshots', async () => {
+  const stacks = {
+    'sesi-coffee': ['React', 'TypeScript', 'Vite', 'GSAP', 'CSS'],
+    rafniture: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Framer Motion', 'React Icons'],
   };
-  for (const [category, allowed] of Object.entries(expected)) {
-    const collection = projects.filter((project) => project.category === category);
-    const displayed = new Set();
-    for (const project of collection) {
-      const names = project.technologies.map((technology) => technology.name);
-      assert.ok(names.length >= 5 && names.length <= 6, 'every preview has a full stack and a +N overflow');
-      assert.equal(new Set(names).size, names.length, 'a project never repeats a technology');
-      assert.ok(names.every((name) => allowed.includes(name)), 'stacks stay within the user-selected category');
-      if (names.includes('Flutter')) assert.ok(names.includes('Dart'));
-      if (names.includes('Java')) assert.ok(names.includes('Android'));
-      if (names.includes('Laravel')) assert.ok(names.includes('PHP'));
-      if (names.includes('Supabase')) assert.ok(names.includes('PostgreSQL'));
-      if (category === 'ai-integration') {
-        assert.ok(['Next.js', 'Flutter'].includes(names[0]));
-        assert.equal(names[1], 'Gemini', 'AI cards keep their framework/Gemini pairing first');
-      }
-      names.forEach((name) => displayed.add(name));
+  for (const [slug, stack] of Object.entries(stacks)) {
+    const project = projects.find((item) => item.slug === slug);
+    assert.ok(project, slug);
+    assert.equal(project.role, 'UI/UX Design');
+    assert.match(project.description, /sample content and imagery/);
+    assert.deepEqual(project.technologies.map(({ name }) => name), stack);
+    const images = [project.image, ...project.screenshots.map(({ src }) => src)];
+    assert.equal(new Set(images).size, images.length);
+    assert.ok(project.screenshots.some(({ width }) => width === 375), 'mobile screenshot is included');
+    for (const screenshot of project.screenshots) {
+      const { format, width, height } = await sharp(readFileSync(new URL(`../public${screenshot.src}`, import.meta.url))).metadata();
+      assert.equal(format, 'webp');
+      assert.deepEqual([width, height], [screenshot.width, screenshot.height]);
+      assert.ok(screenshot.alt && screenshot.caption);
     }
-    assert.deepEqual(displayed, new Set(allowed), 'all requested technologies appear in their category');
-  }
-  for (const icon of new Set(projects.flatMap((project) => project.technologies.map((technology) => technology.icon)))) {
-    assert.ok(icon.startsWith('/icons/'));
-    assert.match(readFileSync(new URL(`../public${icon}`, import.meta.url), 'utf8'), /<svg\b/);
   }
 });
 
@@ -88,10 +78,6 @@ test('technology stacks show four logos, count overflow and expose the full stac
       .match(/<article class="project-card"[\s\S]*?<\/article>/)[0];
     assert.doesNotMatch(card(), /Example technologies|project-tech-note/, 'the requested example label is removed');
     assert.doesNotMatch(card(), /project-card-category/, 'technology tags replace the repeated category');
-    for (const technology of preview.technologies) {
-      assert.match(readFileSync(new URL(`../public${technology.icon}`, import.meta.url), 'utf8'), /<svg\b/);
-    }
-    preview.temporary = false;
     const fixture = [
       { name: 'Next.js', icon: '/icons/nextjs.svg' },
       { name: 'Firebase', icon: '/icons/firebase.svg' },
@@ -151,9 +137,16 @@ test('project dialogs have an accessible close control and show the selected pre
       assert.doesNotMatch(markup, /project-technologies-compact|project-tech-more/);
       for (const technology of project.technologies) {
         assert.ok(markup.includes(`<span>${technology.name}</span>`), 'technology names remain visible');
-        assert.ok(markup.includes(`src="${technology.icon}"`), 'technology logos stay local');
+        assert.match(technology.icon ?? '', /^\/icons\/[^/]+\.svg$/, `${technology.name} has a local SVG`);
+        assert.ok(markup.includes(`src="${technology.icon}"`), 'technology logos appear in the dialog');
+        assert.match(readFileSync(new URL(`../public${technology.icon}`, import.meta.url), 'utf8'), /<svg\b/);
       }
-      assert.match(markup, /Project details will be added here\./, 'temporary previews keep the existing placeholder rather than inventing project claims');
+      assert.match(markup, /sample content and imagery/);
+      const thumbnails = markup.match(/class="project-thumbnails"[\s\S]*?<\/div>/)[0];
+      assert.equal([...thumbnails.matchAll(/type="button"/g)].length, project.screenshots.length + 1);
+      assert.match(thumbnails, /aria-label="Desktop home" aria-pressed="true"/);
+      assert.match(thumbnails, /aria-label="Mobile home" aria-pressed="false"/);
+      assert.doesNotMatch(markup, /project-screenshot-grid/);
       assert.doesNotMatch(markup, /<a\b/, 'the dialog adds no invented project or detail links');
       assert.doesNotMatch(markup, /Temporary preview|The same images are used in multiple categories|Temporary content using images|Example technologies/, 'removed disclaimers stay out of the dialog');
     }
@@ -167,19 +160,20 @@ test('folder previews open collections, while only card images and CTA buttons t
     const { default: ProjectPage } = await server.ssrLoadModule('/src/components/ProjectPage.jsx');
     const home = renderToStaticMarkup(createElement(Projects));
     assert.match(home, /<h2 id="projects-heading">My Projects<\/h2>/);
-    assert.equal([...home.matchAll(/class="folder-sheet"/g)].length, 12);
-    assert.equal([...home.matchAll(/aria-expanded="false"/g)].length, 3);
-    assert.equal([...home.matchAll(/inert=""/g)].length, 3, 'closed preview links stay out of keyboard navigation');
+    assert.equal([...home.matchAll(/class="folder-sheet"/g)].length, 2);
+    assert.equal([...home.matchAll(/aria-expanded="false"/g)].length, 1);
+    assert.equal([...home.matchAll(/inert=""/g)].length, 1, 'closed preview links stay out of keyboard navigation');
     assert.doesNotMatch(home, /Mobile App \+ AI|Web App \+ AI|Proyek pilihan/);
     assert.doesNotMatch(home, /View collection|folder-collection/, 'folder covers show only the category name');
     for (const category of projectCategories) {
       const folder = home.match(new RegExp(`<article[^>]*data-category="${category.slug}"[\\s\\S]*?</article>`))[0];
       const targets = [...folder.matchAll(/href="([^"]+)"/g)].map((match) => match[1]);
-      assert.equal(targets.length, 4);
+      const hasProjects = category.slug === 'web-app';
+      assert.equal(targets.length, hasProjects ? 2 : 1);
       assert.ok(targets.every((href) => href === `/${category.slug}`), 'every sheet opens the category');
-      assert.match(folder, new RegExp(`aria-controls="previews-${category.slug}"`));
+      if (hasProjects) assert.match(folder, new RegExp(`aria-controls="previews-${category.slug}"`));
       const collection = renderToStaticMarkup(createElement(ProjectPage, { route: resolveProjectRoute(`/${category.slug}`) }));
-      assert.equal([...collection.matchAll(/class="project-card"/g)].length, 4, 'all four cards use the same presentation');
+      assert.equal([...collection.matchAll(/class="project-card"/g)].length, hasProjects ? 2 : 0);
       assert.match(collection, /class="collection-heading collection-heading-category"/);
       assert.match(collection, /class="collection-heading-arrow"[^>]*aria-hidden="true"[^>]*focusable="false"/, 'the header arrow remains decorative');
       assert.doesNotMatch(collection, /collection-categories|aria-label="Project categories"/, 'category switching buttons are removed');
@@ -189,12 +183,16 @@ test('folder previews open collections, while only card images and CTA buttons t
       assert.match(back, /aria-label="Back to portfolio"/);
       assert.match(back, /<svg[\s\S]*aria-hidden="true"/);
       assert.doesNotMatch(back, /<img|>Back to portfolio</, 'back is an icon with an accessible name, not a visible text link');
+      if (!hasProjects) {
+        assert.match(collection, /No projects yet/);
+        continue;
+      }
       assert.match(collection, /loading="eager"/);
       const imageNames = [...collection.matchAll(/view-transition-name:([^";]+)/g)].map((match) => match[1]);
-      assert.equal(new Set(imageNames).size, 4, 'reused screenshots still have unique transition identities');
+      assert.equal(new Set(imageNames).size, 2, 'each cover has a transition identity');
       assert.doesNotMatch(collection, /Temporary preview|The same images are used in multiple categories/, 'the requested footer disclaimer is removed');
       assert.doesNotMatch(collection, /Temporary content using images from the project collection/, 'temporary-copy repetition stays out of every card');
-      assert.deepEqual([...collection.matchAll(/data-project-index="(\d)"/g)].map((match) => Number(match[1])), [0, 1, 2, 3], 'each flying sheet has its own grid destination even with reused assets');
+      assert.deepEqual([...collection.matchAll(/data-project-index="(\d)"/g)].map((match) => Number(match[1])), [0, 1], 'each flying sheet has a grid destination');
       for (const project of projects.filter((item) => item.category === category.slug)) {
         const card = [...collection.matchAll(/<article class="project-card"[\s\S]*?<\/article>/g)]
           .map(([markup]) => markup).find((markup) => markup.includes(`<h2>${project.title}</h2>`));

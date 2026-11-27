@@ -1,5 +1,38 @@
 # Catatan perubahan
 
+## 2026-11-27 - Projects membaca Sanity
+
+- Gunakan satu daftar Published untuk folder, koleksi, modal, dan detail proyek.
+  Tampilkan cerita sesuai tujuan serta alur AI jika relevan.
+- Pertahankan cadangan lokal saat Sanity gagal dan pertahankan koleksi kosong
+  saat dataset mengembalikan daftar kosong.
+
+## 2026-11-27 - Struktur Projects di Sanity Studio
+
+- Tambahkan tiga koleksi Projects dan formulir dengan cerita studi kasus atau
+  latihan skill. AI Integration meminta input, fungsi AI, dan output.
+- Siapkan kolom ringkasan, peran, status, teknologi, screenshot, dan tautan.
+
+## 2026-11-27 - Ikon teknologi Projects dilengkapi
+
+- Tambahkan ikon SVG lokal untuk GSAP, CSS, dan React Icons.
+
+## 2026-11-27 - Rafniture masuk ke Web Apps
+
+- Tambahkan konsep landing page studio furnitur dengan deskripsi, peran
+  UI/UX Design, stack terverifikasi, dan screenshot audit pada galeri thumbnail.
+- Optimizer membaca daftar screenshot dari data Projects untuk kedua konsep.
+
+## 2026-11-27 - Sesi Coffee masuk ke Projects
+
+- Ganti kartu contoh dengan konsep landing page Sesi Coffee di Web Apps.
+  Tampilkan peran desain, teknologi terverifikasi, dan tujuh screenshot audit.
+- Pertahankan tiga kategori. Mobile Apps dan AI Integration sekarang
+  menaut ke halaman koleksi kosong. Folder Web Apps menampilkan satu lembar
+  dengan animasi keluar dan kembali yang sama.
+- Tempatkan thumbnail di bawah screenshot besar. Hover, klik, tap, dan
+  keyboard memilih screenshot. Pilihan tetap tampil setelah kursor keluar.
+
 ## 2026-11-27 - Dokumentasi dan aset proyek dirapikan
 
 - Ringkas README, arsitektur, acuan desain, inventaris aset, dan status proyek

@@ -3,12 +3,10 @@ import { contact as localContact } from '../data/portfolio.js';
 
 const projectId = 'jbfwgudd';
 const dataset = 'production';
-const endpoint = new URL(`https://${projectId}.api.sanity.io/v2025-02-19/data/query/${dataset}`);
-endpoint.searchParams.set('perspective', 'published');
 const chapterQuery = (type) => `*[_type == "${type}"] | order(startYear desc, _createdAt asc, _id asc){
   _id, organization, role, startYear, endYear, isCurrent, category, affiliation, note, "logo": logo.asset->url
 }`;
-endpoint.searchParams.set('query', `{
+const portfolioQuery = `{
   "education": ${chapterQuery('education')},
   "experience": ${chapterQuery('experience')},
   "profile": *[_type == "profile" && _id == "profile"][0]{bioHeading, biography},
@@ -16,9 +14,9 @@ endpoint.searchParams.set('query', `{
     photos[0...12]{_key, alt, crop, hotspot, "assetId": asset->_id}
   },
   "contact": *[_type == "contact" && _id == "contact"][0]{email, whatsappNumber, githubUsername, instagramUsername}
-}`);
+}`;
 const logoBase = `https://cdn.sanity.io/images/${projectId}/${dataset}/`;
-const imageBuilder = createImageUrlBuilder({ projectId, dataset });
+export const imageBuilder = createImageUrlBuilder({ projectId, dataset });
 
 const text = (value) => typeof value === 'string' ? value.trim() || undefined : undefined;
 const isYear = (value) => Number.isInteger(value) && value >= 1000 && value <= 9999;
@@ -107,7 +105,10 @@ function readContact(document) {
   };
 }
 
-export async function fetchPortfolioContent(signal) {
+export async function fetchPublishedContent(query, signal, priority = 'low') {
+  const endpoint = new URL(`https://${projectId}.api.sanity.io/v2025-02-19/data/query/${dataset}`);
+  endpoint.searchParams.set('perspective', 'published');
+  endpoint.searchParams.set('query', query);
   const requestSignal = typeof AbortSignal.any === 'function' && typeof AbortSignal.timeout === 'function'
     ? AbortSignal.any([signal, AbortSignal.timeout(5000)])
     : signal;
@@ -115,10 +116,15 @@ export async function fetchPortfolioContent(signal) {
     signal: requestSignal,
     credentials: 'omit',
     cache: 'no-store',
-    priority: 'low',
+    priority,
   });
   if (!response.ok) throw new Error(`Sanity request failed (${response.status}).`);
   const { result } = await response.json();
+  return result;
+}
+
+export async function fetchPortfolioContent(signal) {
+  const result = await fetchPublishedContent(portfolioQuery, signal);
   if (!result || typeof result !== 'object' || Array.isArray(result)) throw new Error('Invalid Sanity response.');
   return {
     education: readChapter(result.education, 'education'),

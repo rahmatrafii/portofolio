@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createSchema, validateDocument } from 'sanity';
+import { createStructureBuilder } from 'sanity/structure';
 import config from '../sanity.config.js';
+import { portfolioStructure, projectTemplates } from '../projectStructure.js';
 
 const workspace = {
   schema: createSchema({ name: 'test', types: config.schema.types }),
@@ -19,6 +21,7 @@ function validate(fields, base = experience) {
   return validateDocument({
     document: { ...base, ...fields },
     workspace,
+    getClient: () => ({ fetch: async () => true, withConfig() { return this; } }),
     getDocumentExists: async ({ id }) => id.startsWith('image-'),
   });
 }
@@ -130,4 +133,81 @@ test('Gallery requires an uploaded image and meaningful alt text for each photo'
   assert.ok(missing.some(({ path, level }) => path.at(-1) === 'alt' && level === 'error'));
   const blank = await validate({ photos: [{ ...photos[0], alt: '  ' }] }, gallery);
   assert.ok(blank.some(({ path, level }) => path.at(-1) === 'alt' && level === 'error'));
+});
+
+const project = {
+  _id: 'project-validation-check',
+  _type: 'project',
+  title: 'Furniture studio',
+  slug: { _type: 'slug', current: 'furniture-studio' },
+  category: 'web-app',
+  purpose: 'skill-practice',
+  status: 'prototype',
+  order: 100,
+  summary: 'A furniture studio design prototype.',
+  role: 'UI/UX Design',
+  practiceStory: { goal: 'Practice catalog design', exploration: 'Compare two filters' },
+  cover: { _type: 'image', asset: photos[0].asset, alt: 'Furniture studio home page' },
+  technologies: ['React'],
+};
+
+test('Projects adds three filtered lists with matching creation templates and preserves existing Studio menus', () => {
+  const source = {
+    schema: workspace.schema,
+    templates: projectTemplates,
+    document: {
+      singletons: config.document.singletons.map((id) => ({ id, schemaType: id, documentId: id })),
+      resolveNewDocumentOptions: () => [],
+    },
+    i18n: { t: (key) => key },
+  };
+  const builder = createStructureBuilder({ source, perspectiveStack: ['published'] });
+  const { items } = portfolioStructure(builder).serialize();
+  assert.deepEqual(items.map(({ id }) => id), ['education', 'experience', 'profile', 'gallery', 'contact', 'projects']);
+  const [all, ...categories] = items.at(-1).child.items;
+  assert.equal(all.id, 'all-projects');
+  assert.deepEqual(categories.map(({ id }) => id), ['web-app', 'mobile-app', 'ai-integration']);
+  for (const { id, child } of categories) {
+    assert.match(child.options.filter, /category == \$category/);
+    assert.equal(child.options.params.category, id);
+    assert.deepEqual(child.initialValueTemplates.map(({ templateId }) => templateId), [`project-${id}`]);
+  }
+});
+
+test('Projects supports all three categories independently of the story format', async () => {
+  const type = workspace.schema.get('project');
+  assert.ok(type);
+  assert.equal(config.document.singletons.includes('project'), false);
+  assert.deepEqual(type.fields.find(({ name }) => name === 'category').type.options.list.map(({ value }) => value),
+    ['web-app', 'mobile-app', 'ai-integration']);
+  assert.deepEqual(config.schema.templates([]), projectTemplates);
+  assert.deepEqual(projectTemplates.map(({ value }) => value.category), ['web-app', 'mobile-app', 'ai-integration']);
+  assert.deepEqual(await validate({}, project), []);
+  assert.deepEqual(await validate({ category: 'mobile-app', purpose: 'problem-solving',
+    problemStory: { problem: 'Users cannot compare prices', solution: 'Show prices side by side' }, practiceStory: {} }, project), []);
+  const missing = await validate({ practiceStory: undefined }, project);
+  assert.ok(missing.some(({ path }) => path[0] === 'practiceStory'));
+  const incomplete = await validate({ purpose: 'problem-solving', problemStory: { problem: 'Missing search' } }, project);
+  assert.ok(incomplete.some(({ path }) => path.at(-1) === 'solution'));
+});
+
+test('AI details are required for AI Integration and hidden data does not block other categories', async () => {
+  const incomplete = await validate({ category: 'ai-integration', aiDetails: { input: 'A message' } }, project);
+  assert.ok(incomplete.some(({ path }) => path.at(-1) === 'function'));
+  assert.ok(incomplete.some(({ path }) => path.at(-1) === 'output'));
+  assert.deepEqual(await validate({ category: 'ai-integration',
+    aiDetails: { input: 'A message', function: 'Classify the intent', output: 'An intent label' } }, project), []);
+  assert.deepEqual(await validate({ aiDetails: {} }, project), []);
+});
+
+test('Projects validates route, sample claims, screenshot text, and external links', async () => {
+  const invalid = await validate({
+    purpose: 'problem-solving', category: 'other', slug: { current: 'Invalid/path' },
+    problemStory: { problem: 'Missing search', solution: 'Add filters', outcome: 'Faster results' },
+    screenshots: [{ ...photos[0], _type: 'projectScreenshot', alt: '  ' }],
+    links: { demoUrl: 'mailto:guest@example.com' },
+  }, project);
+  for (const name of ['category', 'slug', 'evidence', 'alt', 'caption', 'demoUrl']) {
+    assert.ok(invalid.some(({ path }) => path.includes(name)), `${name} accepted an invalid value`);
+  }
 });

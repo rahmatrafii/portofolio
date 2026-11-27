@@ -14,8 +14,9 @@ const [education, experience] = career.map(({ entries }) => entries);
 const organizations = experience.filter(({ category }) => category === 'Community').map(({ organization }) => organization).join(', ');
 const placement = experience.find(({ id }) => id === 'solusi-media');
 const technologies = skills.map(({ name }) => name).join(', ');
-const categoryNames = projectCategories.map(({ label }) => label).join(', ');
-const hasPreviews = projects.some(({ temporary }) => temporary);
+const projectNames = projects.map(({ title }) => title).join(', ');
+const emptyCollections = projectCategories.filter(({ slug }) => !projects.some(({ category }) => category === slug));
+const emptyNames = emptyCollections.map(({ label }) => label).join(' & ');
 const fullName = `${profile.givenName} ${profile.familyName}`;
 
 const records = {
@@ -41,15 +42,15 @@ const records = {
     sources: [journey],
   }])),
   projects: {
-    en: `Explore ${categoryNames}.${hasPreviews ? ' Cards marked Preview are temporary showcases.' : ''}`,
-    id: `Jelajahi ${categoryNames}.${hasPreviews ? ' Kartu berlabel Preview adalah pratinjau sementara.' : ''}`,
+    en: `Featured projects: ${projectNames}.${emptyNames ? ` ${emptyNames}: no projects yet.` : ''}`,
+    id: `Proyek pilihan: ${projectNames}.${emptyNames ? ` Belum ada proyek di ${emptyNames}.` : ''}`,
     sources: collections,
   },
   ...Object.fromEntries(projectCategories.map(({ slug, label }, index) => {
-    const preview = projects.some((project) => project.category === slug && project.temporary);
+    const names = projects.filter(({ category }) => category === slug).map(({ title }) => title).join(', ');
     return [slug, {
-      en: `${label} is a portfolio collection.${preview ? ' Cards marked Preview are temporary showcases.' : ''}`,
-      id: `${label} adalah koleksi portofolio.${preview ? ' Kartu berlabel Preview adalah pratinjau sementara.' : ''}`,
+      en: names ? `${label} features ${names}.` : `${label} has no projects yet.`,
+      id: names ? `${label} menampilkan ${names}.` : `Belum ada proyek di ${label}.`,
       sources: [collections[index]],
     }];
   })),

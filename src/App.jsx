@@ -14,7 +14,7 @@ import { fetchPortfolioContent } from './lib/sanityPortfolio.js';
 import { attachSmoothScroll } from './lib/smoothScroll.js';
 import { skills } from './data/portfolio.js';
 
-export default function App({ active = true, navigationRef, restoredFolder } = {}) {
+export default function App({ active = true, navigationRef, restoredFolder, projects } = {}) {
   const [content, setContent] = useState(null);
   const backgroundRef = useRef(null);
   const journeyRef = useRef(null);
@@ -99,7 +99,7 @@ export default function App({ active = true, navigationRef, restoredFolder } = {
           </m.div>
         </div>
         <CareerTimeline scroll={scroll} active={active} content={content} />
-        <Projects active={active} restoredFolder={restoredFolder} />
+        <Projects active={active} restoredFolder={restoredFolder} projects={projects} />
         <Gallery scroll={scroll} active={active} photos={content?.gallery} />
       </main>
       <Contact active={active} contact={content?.contact} />

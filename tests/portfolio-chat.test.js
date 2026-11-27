@@ -14,12 +14,13 @@ function ask(question, env = {}, history = []) {
   }), env);
 }
 
-test('the local FAQ uses the real CV and identifies the projects as previews', () => {
+test('the local FAQ uses the real CV and identifies Sesi Coffee and the empty collections', () => {
   const cv = findChatFaq('Unduh CV!');
   assert.equal(cv.language, 'id');
   assert.deepEqual(cv.sources, [{ label: 'Unduh CV', href: '/documents/Rahmat-Rafi-Indrayani-CV.pdf', download: 'Rahmat-Rafi-Indrayani-CV.pdf' }]);
   const projects = findChatFaq('Projects');
-  assert.match(projects.text, /preview/i);
+  assert.match(projects.text, /Sesi Coffee/);
+  assert.match(projects.text, /no projects/i);
   assert.ok(projects.sources.some(({ href }) => href === '/ai-integration'));
   assert.match(findChatFaq('About Rafi').text, /Rahmat Rafi Indrayani is an AI Engineer/);
   assert.match(findChatFaq('Siapa Rafi?').text, /Rahmat Rafi Indrayani adalah AI Engineer/);

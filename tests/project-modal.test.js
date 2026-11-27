@@ -102,6 +102,18 @@ test('the project popup opens as a modal and closing restores scroll lock and tr
   assert.equal(e.browser.scrollY, 420, 'closing does not move the collection');
 });
 
+test('closing while an alternate screenshot is selected fades the panel without flashing the cover', async (t) => {
+  const e = scene(t);
+  await e.finish();
+  e.source.src = '/cover.webp';
+  e.image.src = '/alternate.webp';
+  e.emit(e.dialog, 'cancel');
+  assert.equal(e.flight.hidden, true);
+  assert.equal(e.image.style.visibility, '');
+  await e.finish();
+  assert.equal(e.closed, 1);
+});
+
 test('Escape during entrance closes from the visible pose and ignores late entrance completions', async (t) => {
   const e = scene(t);
   const entrance = [...e.animations];

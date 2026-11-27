@@ -78,7 +78,7 @@ export function attachProjectModal({ dialog, panel, image, flight, ripple, glint
     if (typeof panel.animate !== 'function' || doc.visibilityState === 'hidden') { finishClose(); return; }
     const origin = rect(source);
     if (!wasFlying) destination = rect(image);
-    const canFly = !reduced.matches && origin && destination;
+    const canFly = !reduced.matches && origin && destination && (wasFlying || image.src === source.src);
     const duration = reduced.matches ? 90 : 420;
     const jobs = [animate(panel, [startPanel, reduced.matches ? { opacity: 0 } : { opacity: 0, transform: 'scale(.95)' }], duration),
       animate(backdrop, [{ opacity: startBackdrop }, { opacity: 0 }], duration)];

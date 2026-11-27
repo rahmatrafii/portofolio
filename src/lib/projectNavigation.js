@@ -12,13 +12,13 @@ export function validProjectOrigin(origin) {
     && origin.scrollY >= 0 && origin.width > 0 && origin.height > 0 ? origin : null;
 }
 
-export function canNavigateProjectLink(event, link, location) {
+export function canNavigateProjectLink(event, link, location, entries = projects) {
   if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey
     || event.shiftKey || event.altKey || link.hasAttribute('download')
     || (link.target && link.target !== '_self')) return false;
   let url;
   try { url = new URL(link.href, location.href); } catch { return false; }
-  return url.origin === location.origin && resolveProjectRoute(url.pathname).type !== 'not-found';
+  return url.origin === location.origin && resolveProjectRoute(url.pathname, entries).type !== 'not-found';
 }
 
 export function attachProjectNavigation({ render, home, page, navigation }, {
@@ -31,6 +31,9 @@ export function attachProjectNavigation({ render, home, page, navigation }, {
   const previousRestoration = browser.history.scrollRestoration;
   let attached = true;
   let pending;
+  let entries = projects;
+  let queuedProjects;
+  let projectsPending = true;
   let homeMounted = resolveProjectRoute(browser.location.pathname).type === 'home';
   let current = readEntry(browser.history.state);
 
@@ -42,7 +45,7 @@ export function attachProjectNavigation({ render, home, page, navigation }, {
       origin: validProjectOrigin(saved?.origin) };
   }
 
-  function route(entry) { return resolveProjectRoute(new URL(entry.href, browser.location.href).pathname); }
+  function route(entry) { return resolveProjectRoute(new URL(entry.href, browser.location.href).pathname, entries); }
   function live(job) { return attached && pending === job; }
   function moving(job) { return live(job) && !job.fast; }
   // Input during a Home return settles the landing instead of restoring the outgoing collection.
@@ -51,7 +54,15 @@ export function attachProjectNavigation({ render, home, page, navigation }, {
   function show(entry, extra = {}) {
     const target = route(entry);
     if (target.type === 'home') homeMounted = true;
-    render({ route: target, homeMounted, showHome: target.type === 'home', ...extra });
+    render({ route: target, projects: entries, projectsPending, homeMounted, showHome: target.type === 'home', ...extra });
+  }
+
+  function applyProjects() {
+    if (!queuedProjects) return false;
+    entries = queuedProjects;
+    queuedProjects = undefined;
+    projectsPending = false;
+    return true;
   }
 
   function remember(pop) {
@@ -100,6 +111,7 @@ export function attachProjectNavigation({ render, home, page, navigation }, {
     pending = null;
     delete doc.documentElement.dataset.projectTransition;
     browser.history.scrollRestoration = previousRestoration;
+    if (applyProjects()) show(current);
     if (route(current).type === 'home') navigation.resume?.();
     focusDestination(job);
   }
@@ -119,7 +131,8 @@ export function attachProjectNavigation({ render, home, page, navigation }, {
 
   function findSheet(origin) {
     if (!origin) return null;
-    return home()?.querySelector(`.project-folder[data-category="${origin.category}"] .folder-sheet[data-sheet-index="${origin.index}"]`);
+    const sheet = home()?.querySelector(`.project-folder[data-category="${origin.category}"] .folder-sheet[data-sheet-index="${origin.index}"]`);
+    return !origin.slug || sheet?.dataset.projectSlug === origin.slug ? sheet : null;
   }
 
   function restoreHome(job) {
@@ -159,13 +172,14 @@ export function attachProjectNavigation({ render, home, page, navigation }, {
     finish(job);
   }
 
-  function abort() {
+  function abort(refresh = true) {
     if (!pending) return;
     const previous = pending;
     pending = null;
     clearVisuals(previous);
     delete doc.documentElement.dataset.projectTransition;
     browser.history.scrollRestoration = previousRestoration;
+    if (refresh) applyProjects();
     show(current);
     if (route(current).type === 'home') {
       navigation.resume?.();
@@ -174,7 +188,7 @@ export function attachProjectNavigation({ render, home, page, navigation }, {
   }
 
   async function preload(category) {
-    const sources = new Set(projects.filter((project) => project.category === category).map((project) => project.image));
+    const sources = new Set(entries.filter((project) => project.category === category).slice(0, 4).map((project) => project.image));
     await Promise.all([...sources].map((src) => {
       if (!images.has(src)) {
         const image = new browser.Image();
@@ -242,10 +256,10 @@ export function attachProjectNavigation({ render, home, page, navigation }, {
   }
 
   function navigate(url, { pop = false, state, source } = {}) {
-    abort();
+    abort(false);
     remember(pop);
     const from = route(current);
-    const targetRoute = resolveProjectRoute(url.pathname);
+    const targetRoute = resolveProjectRoute(url.pathname, entries);
     const sameCategory = targetRoute.category?.slug === from.category?.slug;
     const backToCollection = !pop && from.type === 'detail' && targetRoute.type === 'category' && sameCategory;
     const sheetIndex = Number(source?.dataset.sheetIndex);
@@ -253,6 +267,7 @@ export function attachProjectNavigation({ render, home, page, navigation }, {
     if (source) {
       const category = source.closest('.project-folder');
       origin = validProjectOrigin({ category: category.dataset.category, index: sheetIndex,
+        ...(source.dataset.projectSlug ? { slug: source.dataset.projectSlug } : {}),
         scrollY: browser.scrollY, width: browser.innerWidth, height: browser.innerHeight,
         folderTop: category.querySelector('.folder-body').getBoundingClientRect().top });
     }
@@ -272,7 +287,7 @@ export function attachProjectNavigation({ render, home, page, navigation }, {
 
   function click(event) {
     const link = event.target?.closest?.('a[href]');
-    if (!canNavigateProjectLink(event, link, browser.location)) return;
+    if (!canNavigateProjectLink(event, link, browser.location, entries)) return;
     const url = new URL(link.href, browser.location.href);
     if (url.pathname === browser.location.pathname && url.search === browser.location.search) {
       if (url.hash !== browser.location.hash || link.getAttribute('href')?.startsWith('#')) {
@@ -317,7 +332,7 @@ export function attachProjectNavigation({ render, home, page, navigation }, {
   browser.addEventListener('touchstart', interrupt, { passive: true, capture: true });
   doc.addEventListener('visibilitychange', interrupt);
   reduced.addEventListener('change', interrupt);
-  return () => {
+  function detach() {
     attached = false;
     if (pending) clearVisuals(pending);
     pending = null;
@@ -332,5 +347,15 @@ export function attachProjectNavigation({ render, home, page, navigation }, {
     browser.removeEventListener('touchstart', interrupt, { capture: true });
     doc.removeEventListener('visibilitychange', interrupt);
     reduced.removeEventListener('change', interrupt);
-  };
+  }
+  return Object.assign(detach, {
+    updateProjects(next) {
+      if (!attached) return;
+      queuedProjects = next;
+      if (!pending && applyProjects()) {
+        current.href = browser.location.pathname + browser.location.search + browser.location.hash;
+        show(current);
+      }
+    },
+  });
 }

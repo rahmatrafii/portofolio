@@ -74,7 +74,8 @@ tanpa mengubah desain.
   tetap sebagai section tanpa link navbar. Seluruh copy runtime dan label
   aksesibilitas berbahasa Inggris; pertahankan nama resmi serta aset asli.
   Data kontak asli tersedia di portfolio.js. Projects diaktifkan atas
-  permintaan pengguna dengan tiga kategori dan konten sementara dari assets/projects.
+  permintaan pengguna dengan tiga kategori. Web Apps memuat konsep Sesi Coffee dan Rafniture,
+  sementara Mobile Apps dan AI Integration masih kosong.
 - Portrait runtime memakai WebP responsif; PNG asli untuk regenerasi ada di
   `assets/source/portrait.png`.
   Jalankan `npm run images:optimize` jika sumber portrait berubah.
@@ -354,13 +355,8 @@ tanpa mengubah desain.
   lingkaran putih 40px, overlap 6px agar logo tetap terbaca. Lebih dari empat
   memakai indikator +N terpisah, bukan tombol. Nama tersedia melalui title
   native dan teks sr-only; popup/detail menampilkan seluruh logo/nama tanpa batas.
-  Label Contoh teknologi dihapus atas permintaan pengguna. Kombinasi preview
-  sesuai pilihan pengguna: Web Next.js/React/Laravel/Firebase, Mobile Flutter/
-  Java/Supabase, AI Next.js+Gemini atau Flutter+Gemini. Pengguna meminta setiap
-  preview memiliki banyak teknologi: 5–6 per kartu dengan pendamping relevan
-  (PHP/Laravel, Dart/Flutter, Android/Java, PostgreSQL/Supabase, SQLite lokal,
-  serta tooling Web/AI sesuai stack). Pertahankan pasangan dasar di awal,
-  nama unik dan status Pratinjau; jangan mengklaim ini proyek asli terverifikasi.
+  Tampilkan teknologi yang benar-benar dipakai. Nama teknologi tanpa ikon
+  tetap tersedia sebagai teks.
   Proyek tanpa data tidak mendapat fallback teknologi. Grup dan aksi sebaris
   bila muat, membungkus saat sempit; jangan menambah tooling tidak relevan.
   ProjectCategoryIcon tetap dipakai folder Home. Dot grid statis 96px memakai opacity
@@ -372,8 +368,7 @@ tanpa mengubah desain.
   Satu awan samar tetap di header; pesawat hanya di Projects Home.
   Gambar tidak memiliki efek border saat hover; fokus keyboard kedua tombol
   tetap jelas. Border tipis statis screenshot tetap dipertahankan.
-  Screenshot runtime dicrop oleh optimizer untuk membuang scrollbar dan bagian
-  section berikutnya; PNG asli tetap disimpan. Panah
+  Screenshot runtime berasal dari optimizer; PNG asli tetap disimpan. Panah
   kembali tanpa teks terlihat memakai aria-label/title dan href nyata; koleksi
   ke /#projects, detail ke koleksinya. Tombol perpindahan kategori sudah dihapus
   atas permintaan pengguna. Jangan mengembalikannya. Gambar tetap direct child
@@ -382,7 +377,7 @@ tanpa mengubah desain.
   PortfolioRouter/projectNavigation, tanpa dependency
   router. Modified click, tab baru, download, tautan eksternal dan anchor Home
   tetap native. Hover/fokus hanya menaikkan inner 14px; jangan mengubah z-index
-  atau tumpukan. Klik satu lembar mengangkat lalu melayangkan empat lembar ke
+  atau tumpukan. Klik satu lembar mengangkat lalu melayangkan lembar yang tersedia ke
   atas secara berurutan dari paling depan. Ukuran tetap, lengkung horizontal
   kecil, rotasi menuju +/-3deg dan fade hanya di tepi atas; jangan mengembalikan
   gerak menuju kamera, perspective/translateZ atau zoom pada transisi proyek.
@@ -397,7 +392,7 @@ tanpa mengubah desain.
   kategori langsung terungkap tanpa jeda tambahan. Indeks data-project-index
   tetap memastikan koleksi yang valid saat kembali, termasuk src berulang.
   Kembali dari koleksi memulihkan Home/scroll/folder terlebih dahulu, lalu
-  memudarkan koleksi, lalu menurunkan empat lembar asli dari atas langsung ke
+  memudarkan koleksi, lalu menurunkan lembar asli dari atas langsung ke
   posisi dalam folder. Satu animasi 590ms per lembar, tanpa fase insertion
   lanjutan atau callback yang mengganti elemen saat mendekati folder.
   Konteks kategori/index/scroll disimpan di history.state; origin tidak valid atau
@@ -412,12 +407,14 @@ tanpa mengubah desain.
   input hanya berlaku untuk keberangkatan non-pop yang belum commit menuju
   koleksi/detail; navigasi/history baru tetap boleh menggantikan job lama.
   Jangan mengklaim FPS atau gerak sempurna tanpa pemeriksaan browser/perangkat.
-  Data ada di src/data/projects.js. Pengguna mengizinkan
-  tiga gambar assets/projects dipakai ulang menjadi empat kartu per kategori
-  sementara; label sementara di Home dan paragraf disclaimer setelah grid/detail
-  dihapus atas permintaan pengguna. Nama Pratinjau dan metadata temporary tetap
-  tersedia; jangan mengarang informasi proyek atau mengembalikan disclaimer itu.
-  Screenshot WebP runtime dibuat npm run images:optimize, fit contain 960x540.
+  Data Published dibaca dari Sanity melalui src/lib/sanityProjects.js dengan
+  cadangan src/data/projects.js saat respons gagal atau tidak valid.
+  Sesi Coffee dan Rafniture tampil sebagai
+  konsep desain dengan konten contoh, masing-masing satu lembar di folder Web
+  Apps dan galeri screenshot audit di detail. Folder tanpa proyek langsung
+  membuka koleksi kosong.
+  Screenshot WebP runtime dibuat npm run images:optimize. Sampul 960x540
+  memakai fit contain, sementara screenshot detail menjaga rasio aslinya.
 - Jangan menerbitkan website atau mengubah layanan eksternal tanpa permintaan.
 
 ## Verifikasi dan pelaporan

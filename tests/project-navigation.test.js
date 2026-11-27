@@ -133,6 +133,28 @@ test('the category is prepared before departure and its URL waits until the upwa
   e.cleanup();
 });
 
+test('published entries arriving mid-flight are applied after the existing navigation completes', async () => {
+  const flight = deferred();
+  const e = environment({ transition: () => ({
+    async leaveFolder(page, commit) { await flight.promise; commit(); return true; },
+    async reveal() { return true; }, dispose() {},
+  }) });
+  try {
+    e.click(e.sheets.get('web-app:0'));
+    await e.flush();
+    const updated = [{ category: 'mobile-app', slug: 'published-mobile', title: 'Published mobile project' }];
+    e.cleanup.updateProjects(updated);
+    assert.ok(e.renders.at(-1).projects.some(({ slug }) => slug === 'sesi-coffee'));
+    flight.resolve();
+    await e.flush();
+    assert.equal(e.renders.at(-1).projects, updated);
+    assert.equal(e.renders.at(-1).projectsPending, false);
+    assert.ok(e.click(e.link('/mobile-app/published-mobile')).defaultPrevented);
+    await e.flush();
+    assert.equal(e.renders.at(-1).route.project, updated[0]);
+  } finally { e.cleanup(); }
+});
+
 test('Back restores Home geometry and the selected slot before returning the sheet; Forward remains client-side', async () => {
   const e = environment();
   e.click(e.sheets.get('web-app:3')); await e.flush();
@@ -197,16 +219,16 @@ for (const input of ['pointerdown', 'Escape']) {
 
 test('reduced motion navigates categories/details without a flight and preserves the origin for the Home link', async () => {
   const e = environment({ reduced: true });
-  e.click(e.sheets.get('ai-integration:1')); await e.flush();
-  assert.equal(e.browser.location.pathname, '/ai-integration');
-  e.click(e.link('/ai-integration/pratinjau-2')); await e.flush();
-  assert.equal(e.browser.location.pathname, '/ai-integration/pratinjau-2');
+  e.click(e.sheets.get('web-app:0')); await e.flush();
+  assert.equal(e.browser.location.pathname, '/web-app');
+  e.click(e.link('/web-app/sesi-coffee')); await e.flush();
+  assert.equal(e.browser.location.pathname, '/web-app/sesi-coffee');
   e.click(e.link('/#projects')); await e.flush();
   assert.equal(e.browser.location.pathname, '/');
   assert.equal(e.browser.location.hash, '#projects');
   assert.equal(e.browser.scrollY, 4200);
   assert.equal(e.flights.length, 0);
-  assert.equal(e.doc.activeElement, e.sheets.get('ai-integration:1'));
+  assert.equal(e.doc.activeElement, e.sheets.get('web-app:0'));
   e.cleanup();
 });
 
@@ -338,10 +360,10 @@ test('collection and detail share a native transition in both directions and pre
     return { ready: Promise.resolve(), finished: done.promise, skipTransition() { view.skipped++; done.resolve(); } };
   };
   e.browser.scrollY = 620;
-  e.click(e.link('/web-app/pratinjau-3'));
+  e.click(e.link('/web-app/sesi-coffee'));
   assert.equal(e.browser.location.pathname, '/web-app', 'capture old image before committing the detail');
   views[0].update();
-  assert.equal(e.browser.location.pathname, '/web-app/pratinjau-3');
+  assert.equal(e.browser.location.pathname, '/web-app/sesi-coffee');
   assert.equal(e.browser.scrollY, 0);
   views[0].done.resolve(); await e.flush();
   assert.equal(e.doc.documentElement.dataset.projectTransition, undefined);
@@ -358,8 +380,8 @@ test('collection and detail share a native transition in both directions and pre
 test('the detail back link returns to the collection position where the card was opened', async () => {
   const e = environment({ path: '/web-app' });
   e.browser.scrollY = 620;
-  e.click(e.link('/web-app/pratinjau-3')); await e.flush();
-  assert.equal(e.browser.location.pathname, '/web-app/pratinjau-3');
+  e.click(e.link('/web-app/sesi-coffee')); await e.flush();
+  assert.equal(e.browser.location.pathname, '/web-app/sesi-coffee');
   assert.equal(e.browser.scrollY, 0);
   e.click(e.link('/web-app')); await e.flush();
   assert.equal(e.browser.location.pathname, '/web-app');
@@ -367,7 +389,7 @@ test('the detail back link returns to the collection position where the card was
   assert.equal(e.entries.length, 3);
   e.cleanup();
 
-  const direct = environment({ path: '/web-app/pratinjau-1' });
+  const direct = environment({ path: '/web-app/sesi-coffee' });
   direct.click(direct.link('/web-app')); await direct.flush();
   assert.equal(direct.browser.scrollY, 0, 'a direct detail visit does not invent a collection position');
   direct.cleanup();
@@ -383,24 +405,25 @@ test('cancelled native snapshots cannot commit after a newer navigation or clean
     return { ready: Promise.reject(new Error('snapshot skipped')), finished: done.promise,
       skipTransition() { view.skipped = true; done.resolve(); } };
   };
-  e.click(e.link('/web-app/pratinjau-1'));
+  e.click(e.link('/web-app/sesi-coffee'));
   e.click(e.link('/mobile-app')); await e.flush();
   views[0].update(); await e.flush();
   assert.equal(views[0].skipped, true);
   assert.equal(e.browser.location.pathname, '/mobile-app');
-  e.click(e.link('/mobile-app/pratinjau-2'));
+  e.click(e.link('/web-app')); await e.flush();
+  e.click(e.link('/web-app/sesi-coffee'));
   e.cleanup();
   views[1].update(); await e.flush();
   assert.equal(views[1].skipped, true);
-  assert.equal(e.browser.location.pathname, '/mobile-app');
+  assert.equal(e.browser.location.pathname, '/web-app');
   assert.equal(e.doc.documentElement.dataset.projectTransition, undefined);
 });
 
 test('reduced motion bypasses native image transitions; resize settles a pending snapshot once', async () => {
   const e = environment({ path: '/web-app', reduced: true });
   e.doc.startViewTransition = () => { throw new Error('reduced motion must bypass capture'); };
-  e.click(e.link('/web-app/pratinjau-1')); await e.flush();
-  assert.equal(e.browser.location.pathname, '/web-app/pratinjau-1');
+  e.click(e.link('/web-app/sesi-coffee')); await e.flush();
+  assert.equal(e.browser.location.pathname, '/web-app/sesi-coffee');
   e.media.matches = false;
   let update;
   const done = deferred();

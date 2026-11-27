@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { projectCategories, projects } from '../data/projects.js';
+import { projectCategories, projects as localProjects } from '../data/projects.js';
 import PaperPlane from './PaperPlane.jsx';
 import ProjectCategoryIcon from './ProjectCategoryIcon.jsx';
 
@@ -24,10 +24,14 @@ function FolderSurface({ slug, front = false }) {
   );
 }
 
-function ProjectFolder({ category, open, onToggle, active }) {
+function ProjectFolder({ category, open: requestedOpen, onToggle, active, projects }) {
   const ref = useRef(null);
   const pointerBounds = useRef(null);
   const entries = projects.filter((project) => project.category === category.slug).slice(0, 4);
+  const open = requestedOpen && entries.length > 0;
+  const cover = <><span className="folder-emblem" aria-hidden="true"><ProjectCategoryIcon category={category.slug} /></span>
+    <span className="folder-name">{category.label}</span></>;
+  const coverStyle = { clipPath: `url(#folder-clip-${category.slug})` };
 
   useEffect(() => {
     if (!active) {
@@ -64,27 +68,26 @@ function ProjectFolder({ category, open, onToggle, active }) {
         <div className="folder-shadow" aria-hidden="true" />
         <div className="folder-tilt">
           <FolderSurface slug={category.slug} />
-          <div className="folder-previews" id={`previews-${category.slug}`} inert={!open} aria-hidden={!open}>
+          {entries.length > 0 && <div className="folder-previews" id={`previews-${category.slug}`} inert={!open} aria-hidden={!open}>
             {entries.map((project, index) => (
-              <a className="folder-sheet" href={`/${category.slug}`} key={index} data-sheet-index={index}
-                aria-label={`View all projects in ${category.label}, preview ${index + 1}`}
-                style={{ '--depth': 3 - index, '--slot': (index / 3 * 2 - 1), '--angle': `${index * 2 - 3}deg`, zIndex: index + 1 }}>
+              <a className="folder-sheet" href={`/${category.slug}`} key={project.slug} data-sheet-index={index} data-project-slug={project.slug}
+                aria-label={`Explore ${category.label}: ${project.title}`}
+                style={{ '--depth': entries.length - 1 - index, '--slot': entries.length === 1 ? 0 : index / (entries.length - 1) * 2 - 1,
+                  '--angle': `${index * 2 - (entries.length - 1)}deg`, zIndex: index + 1 }}>
                 <span className="folder-sheet-arrival"><span className="folder-sheet-inner">
                   <img src={project.image} alt="" width="960" height="540" loading="lazy" decoding="async" />
                 </span></span>
               </a>
             ))}
-          </div>
+          </div>}
           <div className="folder-front-arrival">
             <div className="folder-front">
               <FolderSurface slug={category.slug} front />
-              <button className="folder-toggle" type="button" onClick={onToggle}
+              {entries.length > 0 ? <button className="folder-toggle" type="button" onClick={onToggle}
                 aria-expanded={open} aria-controls={`previews-${category.slug}`}
-                aria-label={`${open ? 'Close' : 'Open'} ${category.label} folder, ${entries.length} previews`}
-                style={{ clipPath: `url(#folder-clip-${category.slug})` }}>
-                <span className="folder-emblem" aria-hidden="true"><ProjectCategoryIcon category={category.slug} /></span>
-                <span className="folder-name">{category.label}</span>
-              </button>
+                aria-label={`${open ? 'Close' : 'Open'} ${category.label} folder`}
+                style={coverStyle}>{cover}</button>
+                : <a className="folder-toggle" href={`/${category.slug}`} style={coverStyle}>{cover}</a>}
             </div>
           </div>
         </div>
@@ -93,7 +96,7 @@ function ProjectFolder({ category, open, onToggle, active }) {
   );
 }
 
-export default function Projects({ active = true, restoredFolder } = {}) {
+export default function Projects({ active = true, restoredFolder, projects = localProjects } = {}) {
   const root = useRef(null);
   const [open, setOpen] = useState(() => restoredFolder ?? (typeof window === 'undefined' ? null : window.history?.state?.projectFolder ?? null));
 
@@ -161,7 +164,7 @@ export default function Projects({ active = true, restoredFolder } = {}) {
           <PaperPlane stageRef={root} active={active} />
         </div>
         <div className="projects-folders">
-          {projectCategories.map((category) => <ProjectFolder key={category.slug} category={category}
+          {projectCategories.map((category) => <ProjectFolder key={category.slug} category={category} projects={projects}
             active={active} open={open === category.slug} onToggle={() => changeOpen(open === category.slug ? null : category.slug)} />)}
         </div>
       </div>

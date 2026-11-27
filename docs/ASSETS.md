@@ -47,15 +47,11 @@ fokus ke kiri agar anggota di tepi tetap terlihat pada bingkai vertikal.
 
 ## Screenshot Projects
 
-Tiga screenshot asli di bawah masih dipakai untuk kartu pratinjau. Kotak crop
-disimpan di optimizer dengan urutan `left, top, width, height`. Hasilnya
-mengisi kanvas 960×540 dengan proporsi sumber tetap terjaga.
-
-| Master di `assets/projects/` | WebP di `public/images/projects/` | Kotak crop |
-| --- | --- | --- |
-| `image.png` | `business.webp` | `62, 4, 1776, 891` |
-| `image copy.png` | `rafniture.webp` | `0, 4, 1898, 810` |
-| `image copy 2.png` | `travel.webp` | `0, 2, 1899, 878` |
+PNG hasil audit lokal Sesi Coffee dan Rafniture ada di `assets/projects/<slug>/`.
+`npm run images:optimize` membaca daftar screenshot dari `src/data/projects.js`
+dan menghasilkan WebP di `public/images/projects/<slug>/`. Sampul desktop memakai bingkai
+960 × 540 dan mempertahankan seluruh screenshot. Gambar detail lain
+mempertahankan rasio layar asli dengan lebar maksimal 960 px.
 
 ## Ikon dan lisensi
 
@@ -70,6 +66,9 @@ mengisi kanvas 960×540 dengan proporsi sumber tetap terjaga.
   [Supabase](https://supabase.com/brand), [Laravel](https://github.com/laravel/art),
   [Firebase](https://firebase.google.com/brand-guidelines/), dan
   [Lobe Icons](https://github.com/lobehub/lobe-icons).
+- Ikon GSAP berasal dari [Simple Icons](https://github.com/simple-icons/simple-icons/blob/develop/icons/gsap.svg),
+  CSS dari [CSS Next Community Group](https://github.com/CSS-Next/logo.css/blob/main/css.square.svg),
+  dan React Icons dari [repositori React Icons](https://github.com/react-icons/react-icons/blob/master/react-icons.svg).
 - Contact memakai [Primer Octicons](https://github.com/primer/octicons) untuk
   GitHub dan [Simple Icons](https://github.com/simple-icons/simple-icons) untuk
   Instagram serta WhatsApp. Amplop dirakit dari SVG inline di `Contact.jsx`.

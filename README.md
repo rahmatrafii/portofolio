@@ -24,9 +24,8 @@ npm run dev --prefix studio
 ```
 
 Masuk dengan akun proyek di [Sanity Studio lokal](http://localhost:3333).
-Studio menggunakan dataset `production`. Kode situs membaca dokumen published
-dari Sanity saat Home dibuka. Konten lokal menyediakan cadangan jika bagian
-terkait gagal dimuat.
+Studio menggunakan dataset `production`. Website membaca dokumen Published
+dari Sanity. Konten lokal menyediakan cadangan jika sumber CMS gagal dimuat.
 
 | Menu Structure | Yang dapat diedit |
 | --- | --- |
@@ -34,11 +33,35 @@ terkait gagal dimuat.
 | Profile | Judul dan paragraf Bio di About |
 | Gallery | Hingga 12 foto, urutan, alt text, crop 4:5, dan titik fokus |
 | Contact | Email bisnis, nomor WhatsApp internasional, serta username GitHub dan Instagram |
+| Projects | Web Apps, Mobile Apps, dan AI Integration dengan formulir proyek berdasarkan tujuan |
 
-Klik **Publish** lalu muat ulang portofolio untuk melihat perubahan konten.
+Klik **Publish** lalu muat ulang portofolio untuk membaca perubahan.
 Kode situs dihosting di Vercel. `vercel.json` meneruskan URL koleksi, detail
 proyek, dan alias lama ke aplikasi React. Origin produksi dan dev
 `http://127.0.0.1:5173` sudah diizinkan di Sanity.
+
+### Struktur Projects
+
+Di Studio buka **Projects** lalu pilih koleksi. Membuat proyek dari koleksi
+langsung mengisi kategorinya. Gunakan **Web Apps** untuk landing page dan
+aplikasi web, **Mobile Apps** untuk aplikasi mobile, atau **AI Integration**
+jika fungsi AI yang ingin ditonjolkan. Pilihan kategori dan tujuan proyek berdiri
+sendiri. Prototipe mobile, misalnya, bisa menjadi studi kasus atau latihan skill.
+
+| Tab | Isi |
+| --- | --- |
+| Overview | Judul, slug, kategori, tujuan, status, ringkasan Inggris untuk kartu, peran, audiens, teknologi, dan urutan |
+| Story · Problem-solving | Masalah dan siapa yang mengalaminya, solusi yang dibuat, serta hasil opsional dengan bukti |
+| Story · Skill practice | Sasaran belajar, eksplorasi desain atau teknis, dan refleksi opsional |
+| AI | Input, fungsi AI, output, dan keterbatasan opsional. Muncul untuk AI Integration pada kedua jenis cerita |
+| Media | Sampul 16:9 dan hingga 11 screenshot tambahan berurutan. Semua gambar membutuhkan alt text dan screenshot tambahan membutuhkan nama layar |
+| Links | Tautan live, demo, repositori, dan file desain jika tersedia |
+
+Sesi Coffee dan Rafniture memakai **Skill practice or design exploration**
+dengan status **Interactive prototype** dan peran **UI/UX Design**. Folder Home,
+koleksi, popup, dan detail membaca daftar Published yang sama. Koleksi yang
+kosong ditampilkan sebagai kosong. Data lokal hanya dipakai saat permintaan
+gagal atau respons CMS tidak valid. Nama teknologi yang cocok memakai ikon lokal.
 
 ## Peta repositori
 

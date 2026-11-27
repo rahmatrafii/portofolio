@@ -56,7 +56,7 @@ export function localSheetFrames(frames, pose, resting) {
 export function createSheetTransition(selected, { browser = window, doc = document } = {}) {
   const folder = selected.closest('.project-folder');
   const sheets = [...(folder?.querySelectorAll('.folder-sheet') ?? [])];
-  if (sheets.length !== 4 || !sheets.includes(selected)) return null;
+  if (!sheets.includes(selected)) return null;
   const records = sheets.map((sheet) => {
     const inner = sheet.querySelector('.folder-sheet-inner');
     if (!inner?.animate || !inner.querySelector('img') || !readSheetPose(sheet, browser)) return null;
