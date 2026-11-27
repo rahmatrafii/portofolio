@@ -20,6 +20,18 @@
 3. Perbarui dokumen yang terdampak dan catatan perubahan penting. Sebutkan hasil
    tes yang nyata dan pemeriksaan yang masih tertunda.
 
+## Menyimpan aset
+
+Simpan aset yang disajikan situs di `public/`, master untuk pengolahan ulang di
+`assets/`, dan hasil QA di `output/`. Sebelum menyisihkan aset lama, periksa
+referensi di komponen, CSS, data, optimizer, dan tes, termasuk nama yang dibentuk
+secara dinamis. Pindahkan aset yang sudah tidak diperlukan ke `.archive/` dengan
+path asalnya agar mudah dikembalikan. Lihat [inventaris aset](ASSETS.md).
+
+Gunakan `git status --short` untuk meninjau penghapusan dari path lama. Aset yang
+sudah tercatat di Git keluar dari versi berikutnya setelah perubahan itu di-commit.
+Salinan lokal di `.archive/` dan `output/` diabaikan Git.
+
 ## Contoh prompt
 
 ### Fitur

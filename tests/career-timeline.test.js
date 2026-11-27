@@ -532,6 +532,23 @@ test('keyboard fallback keeps a focused child visible after the pinned runway is
   assert.deepEqual(revealed, { block: 'nearest', behavior: 'instant' });
 });
 
+test('keyboard flow survives a controller reattachment when Experience changes', (t) => {
+  const e = environment(t);
+  e.elements.keyboardFlow = { current: false };
+  const cleanup = e.attach();
+  e.frame();
+  e.focus(e.elements.root, true);
+  e.elements.root.focusVisible = false;
+  cleanup();
+
+  e.elements.items = e.elements.items.slice(0, -1);
+  e.elements.motion.focus = e.elements.motion.focus.slice(0, -1);
+  e.attach();
+  e.frame();
+  assert.equal(e.elements.root.dataset.timelineMode, 'flow');
+  assert.equal(e.properties.size, 0);
+});
+
 test('hidden tabs pause scheduling and StrictMode cleanup rejects stale frames and observers', async (t) => {
   const e = environment(t, { hidden: true, resizeObserver: true });
   const cleanup = e.attach();

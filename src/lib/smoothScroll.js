@@ -3,6 +3,7 @@ import { cancelFrame, frame } from 'framer-motion';
 
 const navigationKeys = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ', 'Tab', 'Escape']);
 const easeInOutCubic = (t) => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
+const anchorDuration = .9;
 
 export function attachSmoothScroll(scroll, { LenisClass = Lenis, frameLoop = frame, cancel = cancelFrame, navigation = {} } = {}) {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -15,7 +16,10 @@ export function attachSmoothScroll(scroll, { LenisClass = Lenis, frameLoop = fra
   let navigationFocus;
 
   function cancelNavigation() {
-    if (pendingNavigation) cancel(pendingNavigation.focusFrame);
+    if (pendingNavigation) {
+      cancel(pendingNavigation.focusFrame);
+      if (pendingNavigation.refreshFrame) cancel(pendingNavigation.refreshFrame);
+    }
     pendingNavigation = undefined;
   }
 
@@ -137,16 +141,31 @@ export function attachSmoothScroll(scroll, { LenisClass = Lenis, frameLoop = fra
       target.focus({ preventScroll: true });
     };
     pendingNavigation = request;
-    lenis.scrollTo(destination, {
-      duration: .9,
-      easing: easeInOutCubic,
-      lock: false,
-      onComplete() {
+    let finish;
+    function start(duration) {
+      finish = function onComplete() {
         // Lenis completes in read; let the final portrait update/render finish before the focus handoff.
-        if (pendingNavigation === request) frameLoop.postRender(request.focusFrame);
-      },
-    });
-    if (lenis?.isScrolling === 'smooth') wake?.();
+        if (pendingNavigation === request && finish === onComplete) frameLoop.postRender(request.focusFrame);
+      };
+      lenis.scrollTo(destination, { duration, easing: easeInOutCubic, lock: false, onComplete: finish });
+      if (lenis.isScrolling === 'smooth') wake?.();
+    }
+
+    if (id === 'contact') {
+      const deadline = performance.now() + anchorDuration * 1000;
+      let contactTop = target.getBoundingClientRect().top + window.scrollY;
+      request.refreshFrame = () => {
+        if (pendingNavigation !== request || request.instance !== lenis) return;
+        const newTop = target.getBoundingClientRect().top + window.scrollY;
+        if (Math.abs(newTop - contactTop) <= 1) return;
+        contactTop = newTop;
+        cancel(request.focusFrame);
+        releaseInertia();
+        lenis.resize();
+        start(Math.max(.001, (deadline - performance.now()) / 1000));
+      };
+    }
+    start(anchorDuration);
   }
 
   function keyboard(event) {
@@ -176,6 +195,10 @@ export function attachSmoothScroll(scroll, { LenisClass = Lenis, frameLoop = fra
   const controls = {
     pause() { releaseInertia(); release(); },
     resume: synchronize,
+    refreshContact() {
+      // The timeline recalculates its runway in update after published content changes.
+      if (pendingNavigation?.refreshFrame) frameLoop.preRender(pendingNavigation.refreshFrame);
+    },
     restore(position) {
       cancelNavigation();
       lenis?.resize();

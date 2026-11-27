@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import { galleryLayers, galleryPhotos } from '../data/gallery.js';
+import { galleryPhotos } from '../data/gallery.js';
 
-function GalleryPhoto({ photo, index, as: Photo = 'div', style }) {
+function GalleryPhoto({ photo, as: Photo = 'div', style }) {
+  const src = photo.src ?? `/images/gallery/${photo.name}-960.webp`;
+  const smallSrc = photo.smallSrc ?? `/images/gallery/${photo.name}-480.webp`;
   return (
     <Photo className="gallery-photo" style={style}>
       <div className="gallery-frame">
         <div className="gallery-image">
-          <img src={`/images/gallery/${photo.name}-960.webp`}
-            srcSet={`/images/gallery/${photo.name}-480.webp 480w, /images/gallery/${photo.name}-960.webp 960w`}
-            sizes="(max-width: 767px) 320px, 490px" alt={index < galleryPhotos.length ? photo.alt : ''}
+          <img src={src} srcSet={`${smallSrc} 480w, ${src} 960w`}
+            sizes="(max-width: 767px) 320px, 490px" alt={photo.alt}
             style={{ objectPosition: photo.position }}
             width="960" height="1200" loading="lazy" decoding="async" draggable={false} />
         </div>
@@ -17,12 +18,14 @@ function GalleryPhoto({ photo, index, as: Photo = 'div', style }) {
   );
 }
 
-export default function Gallery({ scroll, active = true }) {
+export default function Gallery({ scroll, active = true, photos = galleryPhotos }) {
   const root = useRef(null);
   const [Scene, setScene] = useState(null);
+  const count = photos.length;
+  const canAnimate = count > 1;
 
   useEffect(() => {
-    if (!active || Scene !== null) return;
+    if (!active || !canAnimate || Scene !== null) return;
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
     let nearby = typeof IntersectionObserver !== 'function';
     let requested = false;
@@ -50,17 +53,21 @@ export default function Gallery({ scroll, active = true }) {
       observer?.disconnect();
       preference.removeEventListener('change', load);
     };
-  }, [active, Scene]);
+  }, [active, canAnimate, Scene]);
+
+  if (count === 0) return null;
 
   return (
     <section className="gallery" id="gallery" aria-labelledby="gallery-heading" ref={root}
-      data-gallery-reserved={Scene !== false || undefined}>
+      data-gallery-single={count === 1 || undefined}
+      data-gallery-reserved={canAnimate && Scene !== false || undefined}
+      style={canAnimate ? { '--gallery-height': `${130 + 10 * count}vh`, '--gallery-mobile-height': 120 + 6 * count } : undefined}>
       <div className="gallery-backdrop" aria-hidden="true" />
       <h2 id="gallery-heading" className="sr-only">Activity gallery</h2>
       <div className="gallery-stage">
-        {Scene ? <Scene root={root} scroll={scroll} active={active} Photo={GalleryPhoto} /> : (
+        {canAnimate && Scene ? <Scene root={root} scroll={scroll} active={active} Photo={GalleryPhoto} photos={photos} /> : (
           <div className="gallery-space">
-            {galleryLayers.map((photo, index) => <GalleryPhoto key={index} photo={photo} index={index} />)}
+            {photos.map((photo) => <GalleryPhoto key={photo.id ?? photo.name} photo={photo} />)}
           </div>
         )}
       </div>

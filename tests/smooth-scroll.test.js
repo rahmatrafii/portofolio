@@ -59,13 +59,15 @@ function environment(t, { reduced = false, hidden = false } = {}) {
     destroy() { this.destroyed = true; this.handlers.clear(); }
   }
   const reads = new Set();
+  const preRenders = new Set();
   const postRenders = new Set();
   const persistent = new Set();
   const frameLoop = {
     read(callback, keepAlive = false) { reads.add(callback); if (keepAlive) persistent.add(callback); },
+    preRender(callback) { preRenders.add(callback); },
     postRender(callback) { postRenders.add(callback); },
   };
-  const cancel = (callback) => { reads.delete(callback); persistent.delete(callback); postRenders.delete(callback); };
+  const cancel = (callback) => { reads.delete(callback); persistent.delete(callback); preRenders.delete(callback); postRenders.delete(callback); };
   let value;
   const values = [];
   const scroll = { set(next) { value = next; values.push(next); } };
@@ -84,6 +86,7 @@ function environment(t, { reduced = false, hidden = false } = {}) {
       if (!persistent.has(callback)) reads.delete(callback);
       callback({ timestamp, delta: 16 });
     });
+    [...preRenders].forEach((callback) => { preRenders.delete(callback); callback(); });
     [...postRenders].forEach((callback) => { postRenders.delete(callback); callback(); });
   }
   function nativeScroll(y) { browser.scrollY = y; browser.dispatchEvent(new Event('scroll')); }
@@ -138,7 +141,7 @@ test('project navigation can pause, restore and resume the shared scroll driver 
   assert.equal(e.instances[1].navigationOptions.immediate, true);
   cleanup();
   assert.equal(e.reads.size, 0);
-  for (const method of ['pause', 'resume', 'restore']) assert.equal(e.navigation[method], undefined);
+  for (const method of ['pause', 'resume', 'restore', 'refreshContact']) assert.equal(e.navigation[method], undefined);
 });
 
 test('Lenis drives only smooth scroll, publishing actual positions and skipping idle time', (t) => {
@@ -227,6 +230,39 @@ test('fragment navigation keeps the hash and defers focus until completion and M
   }
   e.motion(true);
   assert.equal(e.click('#about').defaultPrevented, false, 'reduced motion uses normal browser fragment navigation');
+});
+
+test('Contact retargets smoothly when the gallery changes height during navigation', (t) => {
+  const e = environment(t);
+  let top = 5000;
+  const focusCalls = [];
+  const contact = { getBoundingClientRect: () => ({ top: top - e.browser.scrollY }), focus: (options) => focusCalls.push(options) };
+  e.targets.set('contact', contact);
+  e.attach();
+  e.click('#contact');
+  const instance = e.instances[0];
+  const staleComplete = instance.navigationOptions.onComplete;
+  e.navigation.refreshContact();
+  assert.deepEqual(instance.targets, [contact], 'wait for the next layout read');
+  e.reads.add(() => { top += 400; });
+  e.frame();
+  assert.deepEqual(instance.targets, [contact, contact]);
+  assert.ok(instance.navigationOptions.duration > 0 && instance.navigationOptions.duration < .9);
+  assert.equal(instance.resized, 1);
+  staleComplete();
+  e.frame();
+  assert.deepEqual(focusCalls, []);
+  instance.navigationOptions.onComplete();
+  e.frame();
+  assert.deepEqual(focusCalls, [{ preventScroll: true }]);
+  assert.deepEqual(e.history, ['#contact']);
+
+  e.click('#contact');
+  e.navigation.refreshContact();
+  top -= 400;
+  e.key('PageDown');
+  e.frame();
+  assert.equal(instance.targets.length, 3, 'input cancels the pending geometry correction');
 });
 
 test('pressing CV holds the current scroll position and one click keeps the native PDF download', (t) => {

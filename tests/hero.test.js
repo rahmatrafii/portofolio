@@ -112,7 +112,7 @@ test('supplied career logos have transparent exteriors and opaque artwork', asyn
 });
 
 test('responsive WebP images preserve proportions and transparency with a smaller transfer size', async () => {
-  const original = readFileSync(new URL('../public/images/portrait.png', import.meta.url));
+  const original = readFileSync(new URL('../assets/source/portrait.png', import.meta.url));
   for (const width of [500, 800]) {
     const image = readFileSync(new URL(`../public/images/portrait-${width}.webp`, import.meta.url));
     const metadata = await sharp(image).metadata();
@@ -140,18 +140,5 @@ test('photographic cloud assets retain transparent backgrounds, HD dimensions an
     const alpha = await sharp(image).extractChannel('alpha').raw().toBuffer();
     assert.equal(alpha[0], 0);
     assert.ok(alpha.some((value) => value >= 240), 'clouds must remain visible while preserving soft translucent edges');
-  }
-});
-
-test('desktop and mobile bird assets preserve transparent backgrounds with small transfer sizes', async () => {
-  for (const [name, width] of [['about-birds', 600], ['about-birds', 1200], ['about-birds-mobile', 600]]) {
-    const image = readFileSync(new URL(`../public/images/${name}-${width}.webp`, import.meta.url));
-    const metadata = await sharp(image).metadata();
-    assert.equal(metadata.width, width);
-    assert.equal(metadata.hasAlpha, true);
-    assert.ok(image.length < 100000, 'background flock must remain a small decorative asset');
-    const alpha = await sharp(image).extractChannel('alpha').raw().toBuffer();
-    assert.equal(alpha[0], 0, 'empty sky must stay genuinely transparent');
-    assert.ok(alpha.some((value) => value > 240), 'birds must remain visible');
   }
 });

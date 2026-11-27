@@ -7,6 +7,3 @@ export const galleryPhotos = [
   { file: 'IMG_3464.JPG', name: 'gdg', alt: 'A blue jacket with Google Developer Group on Campus lettering.' },
   { file: 'IMG_3417.JPG', name: 'team', position: '15% center', alt: 'Five team members in blue jackets posing outdoors.' },
 ];
-
-// Nine depth layers match the reference; the final two reuse the first two photos.
-export const galleryLayers = [...galleryPhotos, ...galleryPhotos.slice(0, 2)];

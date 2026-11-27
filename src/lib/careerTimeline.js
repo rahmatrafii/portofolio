@@ -5,7 +5,7 @@ const clamp = (value) => Math.min(1, Math.max(0, value));
 const smoothstep = (value) => value * value * (3 - 2 * value);
 const properties = ['--career-pin-top', '--career-runway', '--career-end-space'];
 
-export function attachCareerTimeline({ root, runway, stage, viewport, track, items, scroll, motion }, { frameLoop = frame, cancel = cancelFrame } = {}) {
+export function attachCareerTimeline({ root, runway, stage, viewport, track, items, scroll, motion, keyboardFlow = { current: false } }, { frameLoop = frame, cancel = cancelFrame } = {}) {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const desktop = window.matchMedia('(min-width: 961px) and (hover: hover) and (pointer: fine)');
   let attached = true;
@@ -15,7 +15,6 @@ export function attachCareerTimeline({ root, runway, stage, viewport, track, ite
   let geometry;
   let previousScroll;
   let activeIndex = -1;
-  let keyboardFlow = false;
   let failedWidth;
   let direction = 1;
   let previousReadingPoint;
@@ -40,7 +39,7 @@ export function attachCareerTimeline({ root, runway, stage, viewport, track, ite
   }
 
   function allowed() {
-    return (desktop.matches || window.innerWidth <= 960) && !reducedMotion.matches && !keyboardFlow;
+    return (desktop.matches || window.innerWidth <= 960) && !reducedMotion.matches && !keyboardFlow.current;
   }
 
   function measureVertical() {
@@ -200,9 +199,9 @@ export function attachCareerTimeline({ root, runway, stage, viewport, track, ite
 
   function focusChanged(event) {
     const target = event.target;
-    if (!attached || keyboardFlow || !(root.matches(':focus-visible') || target?.matches?.(':focus-visible'))) return;
+    if (!attached || keyboardFlow.current || !(root.matches(':focus-visible') || target?.matches?.(':focus-visible'))) return;
     // Keep keyboard reading in flow so leaving the section cannot add a runway below focus.
-    keyboardFlow = true;
+    keyboardFlow.current = true;
     cancelScheduled();
     reset();
     if (target !== root && target?.getBoundingClientRect) {

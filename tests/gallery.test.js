@@ -5,14 +5,14 @@ import { motionValue } from 'framer-motion';
 import { createServer } from 'vite';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { galleryLayers, galleryPhotos } from '../src/data/gallery.js';
+import { galleryPhotos } from '../src/data/gallery.js';
 import { attachGallery, galleryProgress, galleryPose, galleryScrollSpring, galleryPointerSpring } from '../src/lib/gallery.js';
 
 const desktop = { width: 1536, height: 776 };
 const phaseAt = (top, index) => galleryPose(galleryProgress(-top, 0, 776 * 2.2, 776), index, 9, desktop);
 
 test('depth, layer spacing, rotations and fades reproduce the audit samples', () => {
-  const initial = galleryLayers.map((_, index) => phaseAt(564, index));
+  const initial = Array.from({ length: 9 }, (_, index) => phaseAt(564, index));
   assert.deepEqual(initial.map((pose) => Math.round(pose.z)), [-1140, -1340, -1540, -1700, -1700, -1700, -1700, -1700, -1700]);
   assert.deepEqual(initial.map((pose) => pose.rotation), [3, -5, 7, -9, 11, -3, 5, -7, 9]);
   assert.deepEqual(initial.map((pose) => Number(pose.opacity.toFixed(2))), [1, .91, .40, 0, 0, 0, 0, 0, 0]);
@@ -190,9 +190,8 @@ test('earlier runway resizing updates the cached origin; offscreen pointer and s
   assert.ok(e.intersections[0].disconnected);
 });
 
-test('Gallery renders nine passive photos from seven real sources, with native hover and reduced-motion fallback', async () => {
+test('Gallery renders each local or published photo once and reserves a count-based runway for motion', async () => {
   assert.equal(galleryPhotos.length, 7);
-  assert.equal(galleryLayers.length, 9);
   for (const photo of galleryPhotos) {
     assert.ok(existsSync(new URL(`../assets/gallery/${photo.file}`, import.meta.url)));
     for (const width of [480, 960]) assert.ok(existsSync(new URL(`../public/images/gallery/${photo.name}-${width}.webp`, import.meta.url)));
@@ -200,14 +199,28 @@ test('Gallery renders nine passive photos from seven real sources, with native h
   const server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom' });
   try {
     const { default: Gallery } = await server.ssrLoadModule('/src/components/Gallery.jsx');
-    const markup = renderToStaticMarkup(createElement(Gallery, { scroll: motionValue(0) }));
+    const render = (photos) => renderToStaticMarkup(createElement(Gallery, { scroll: motionValue(0), photos }));
+    const markup = render();
     assert.match(markup, /data-gallery-reserved="true"/, 'reserve the animation runway before loading the scene');
     assert.doesNotMatch(markup, /gallery-indicator/, 'wait to mount the motion scene until the gallery is nearby');
-    assert.equal([...markup.matchAll(/<img\b/g)].length, 9);
-    assert.equal([...markup.matchAll(/alt=""/g)].length, 2);
+    assert.equal([...markup.matchAll(/<img\b/g)].length, 7);
+    assert.doesNotMatch(markup, /alt=""/);
     assert.doesNotMatch(markup, /<button|<a\b|tabindex|role="button"/);
+    const published = Array.from({ length: 12 }, (_, index) => ({
+      id: `photo-${index}`, src: `/large-${index}.webp`, smallSrc: `/small-${index}.webp`, alt: `Activity ${index}`,
+    }));
+    assert.equal(render([]), '');
+    const single = render(published.slice(0, 1));
+    assert.doesNotMatch(single, /data-gallery-reserved/);
+    assert.match(single, /data-gallery-single/);
+    assert.match(single, /alt="Activity 0"/);
+    assert.match(render(published.slice(0, 9)), /--gallery-height:220vh;--gallery-mobile-height:174/);
+    const full = render(published);
+    assert.match(full, /--gallery-height:250vh;--gallery-mobile-height:192/);
+    assert.equal([...full.matchAll(/<img\b/g)].length, 12);
+    assert.match(full, /srcSet="\/small-11.webp 480w, \/large-11.webp 960w"/i);
     const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
-    assert.match(css, /\.gallery\[data-gallery-reserved\]:not\(\[data-gallery-fallback\]\),\s*\.gallery\[data-gallery-enhanced="true"\] \{ height: 220vh; \}/);
+    assert.match(css, /\.gallery\[data-gallery-reserved\]:not\(\[data-gallery-fallback\]\),\s*\.gallery\[data-gallery-enhanced="true"\] \{ height: var\(--gallery-height\); \}/);
     assert.match(css, /perspective: 1200px/);
     assert.match(css, /perspective: 900px/);
     assert.match(css, /transform 700ms cubic-bezier\(0, 0, \.2, 1\)/);

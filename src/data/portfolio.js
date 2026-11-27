@@ -111,6 +111,8 @@ export const skills = [
 
 export const profile = { givenName: 'Rahmat Rafi', familyName: 'Indrayani', role: 'AI Engineer' };
 
+export const biographyHeading = 'Making AI easier to use.';
+
 export const biography = [
   "I build AI apps and automation tools that make everyday work easier.",
   "From understanding the problem to connecting models and interfaces, I focus on making technology simple to use."

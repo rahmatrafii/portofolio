@@ -6,11 +6,12 @@ import { skills, biography } from '../src/data/portfolio.js';
 const root = new URL('../', import.meta.url);
 const original = readFileSync(new URL('portfolio-parallax.html', root), 'utf8');
 
-test('public portrait and font match the embedded original assets byte for byte', () => {
-  for (const [mime, path] of [['image/png', 'images/portrait.png'], ['font/woff2', 'fonts/geist.woff2']]) {
+test('the original portrait source and public font match the embedded assets byte for byte', () => {
+  for (const [mime, path] of [['image/png', 'assets/source/portrait.png'], ['font/woff2', 'public/fonts/geist.woff2']]) {
     const encoded = original.match(new RegExp(`data:${mime};base64,([^"\\s)]+)`))[1];
-    assert.deepEqual(readFileSync(new URL(`public/${path}`, root)), Buffer.from(encoded, 'base64'));
+    assert.deepEqual(readFileSync(new URL(path, root)), Buffer.from(encoded, 'base64'));
   }
+  assert.ok(!existsSync(new URL('public/images/portrait.png', root)), 'the original must not be served with the optimized variants');
 });
 
 test('the six Hero logos retain original motion and mobile placement while desktop positions can evolve', () => {

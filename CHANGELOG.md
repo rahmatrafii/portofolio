@@ -1,5 +1,87 @@
 # Catatan perubahan
 
+## 2026-11-27 - Dokumentasi dan aset proyek dirapikan
+
+- Ringkas README, arsitektur, acuan desain, inventaris aset, dan status proyek
+  dengan informasi yang berlaku saat ini. Simpan salinan sebelumnya di arsip lokal.
+- Sisihkan 20 aset lama, hapus keluaran kawanan raster dari proses regenerasi,
+  dan pindahkan PNG portrait ke `assets/source/` untuk mengurangi isi build publik.
+
+## 2026-11-27 - Contact dan Gallery aktif di Vercel
+
+- Publikasikan build yang membaca Contact dan Gallery dari Sanity. Verifikasi
+  domain produksi, pembacaan data, dan salin email. Simulasi email baru di
+  Chrome mobile memakai bundle produksi yang sama.
+
+## 2026-11-27 - Contact portofolio membaca Sanity
+
+- Muat email bisnis, WhatsApp, GitHub, dan Instagram dalam permintaan publik
+  Home. Gunakan data lokal per kanal jika data Sanity tidak tersedia atau salah
+  format. Tombol salin membaca alamat email yang tampil.
+
+## 2026-11-27 - Kontak portofolio dipublikasikan di Sanity
+
+- Salin email bisnis, nomor WhatsApp internasional, serta username GitHub dan
+  Instagram dari data portofolio. Verifikasi keempat nilai lewat API publik.
+
+## 2026-11-27 - Editor Contact di Sanity Studio
+
+- Tambahkan satu dokumen Contact dengan empat kolom wajib untuk email bisnis,
+  nomor WhatsApp internasional, serta username GitHub dan Instagram.
+
+## 2026-11-27 - Galeri portofolio membaca Sanity
+
+- Muat hingga 12 foto dari Gallery, sesuai urutan, alt text, crop, dan titik
+  fokus di Studio. Gunakan tujuh foto lokal saat data Gallery gagal dibaca.
+- Sesuaikan jarak scroll dengan jumlah foto, gunakan grid untuk reduced motion,
+  dan perbarui tujuan Contact saat tinggi halaman berubah di tengah navigasi.
+
+## 2026-11-27 - Tujuh foto Gallery dipublikasikan di Sanity
+
+- Gunakan tujuh foto asli yang telah diunggah pengguna. Pertahankan urutan,
+  lengkapi alt text berbahasa Inggris, dan atur titik fokus foto tim.
+
+## 2026-11-27 - Editor Gallery di Sanity Studio
+
+- Tambahkan satu dokumen Gallery untuk mengatur urutan hingga 12 foto,
+  dengan alt text wajib dan pratinjau crop 4:5.
+
+## 2026-11-27 - Sanity CMS aktif di Vercel
+
+- Aktifkan build dengan Education, Experience, dan Bio dari Sanity di domain
+  produksi. Uji Publish dan pemulihan Bio pada bundle produksi yang sama.
+- Tambahkan rewrite untuk URL langsung koleksi, detail proyek, dan alias AI
+  lama agar dibuka oleh router React di Vercel.
+
+## 2026-11-27 - Education dan Bio dikelola di Sanity
+
+- Impor dua entri Education dengan logo asli dan Bio About ke Sanity.
+- Muat Education, Experience, dan Bio melalui satu permintaan publik dengan
+  cadangan lokal per bagian. Bio diedit dari satu dokumen Profile di Studio.
+
+## 2026-11-27 - Experience dibaca dari Sanity
+
+- Muat Experience yang sudah dipublikasikan saat Home dibuka, dengan cadangan
+  lokal jika API gagal. Timeline mengukur ulang node dan mempertahankan mode
+  baca keyboard saat daftar berubah.
+- Publikasikan empat entri dan verifikasi perubahan konten muncul setelah reload
+  pada preview lokal dengan bundle JavaScript yang sama.
+
+## 2026-11-27 - Impor Experience ke Sanity
+
+- Simpan GDGoC, Mocap, Weboender, dan PT Solusi Media Telekomunikasi sebagai
+  draf di dataset `production` bersama empat logo asli.
+
+## 2026-11-27 - Skema Experience untuk Sanity Studio
+
+- Tambahkan form Experience dengan kolom tahun, status Present, logo, serta
+  validasi urutan tahun dan konflik status dengan tahun selesai.
+
+## 2026-11-27 - Setup lokal Sanity Studio
+
+- Siapkan Sanity Studio di `studio/` dengan dataset `production` untuk CMS
+  portofolio. Skema konten dan integrasi situs dikerjakan pada tahap berikutnya.
+
 ## 2026-11-27 - Prototipe chat portofolio dengan Gemma
 
 - Siapkan panel Ask about Rafi dengan FAQ lokal, tautan sumber, unduhan CV, serta

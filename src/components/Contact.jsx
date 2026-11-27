@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { contact } from '../data/portfolio.js';
+import { contact as localContact } from '../data/portfolio.js';
 import { attachContactCopy } from '../lib/contactCopy.js';
 
 function ContactArrow() {
@@ -21,7 +21,7 @@ function Envelope() {
   );
 }
 
-export default function Contact({ active = true }) {
+export default function Contact({ active = true, contact = localContact }) {
   const panel = useRef(null);
   const email = useRef(null);
   const copyButton = useRef(null);
@@ -51,12 +51,13 @@ export default function Contact({ active = true }) {
   }
 
   useEffect(() => {
-    if (!active) { setFeedback({ state: 'idle', message: '' }); resetPointer(); return; }
+    setFeedback({ state: 'idle', message: '' });
+    if (!active) { resetPointer(); return; }
     const detach = attachContactCopy({ button: copyButton.current, target: email.current, onFeedback: setFeedback });
     const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { if (bounds.current) measurePointer(); }) : undefined;
     observer?.observe(panel.current);
     return () => { detach(); observer?.disconnect(); resetPointer(); };
-  }, [active]);
+  }, [active, contact.email.address]);
 
   const channels = [{ name: 'WhatsApp', handle: contact.whatsapp.number, url: contact.whatsapp.url, icon: '/icons/contact-whatsapp.svg' }, ...contact.socials];
   return (

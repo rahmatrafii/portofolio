@@ -1,19 +1,18 @@
 import { useEffect } from 'react';
 import { m, useMotionValue, useSpring, useTransform } from 'framer-motion';
-import { galleryLayers } from '../data/gallery.js';
 import { attachGallery, galleryPose, galleryScrollSpring, galleryPointerSpring } from '../lib/gallery.js';
 
-function MovingPhoto({ Photo, photo, index, progress, viewport, pointerX, pointerY }) {
+function MovingPhoto({ Photo, photo, index, count, progress, viewport, pointerX, pointerY }) {
   const pose = useTransform([progress, viewport, pointerX, pointerY],
-    ([value, size, x, y]) => galleryPose(value, index, galleryLayers.length, size, x, y));
+    ([value, size, x, y]) => galleryPose(value, index, count, size, x, y));
   const transform = useTransform(pose, (value) => value.transform);
   const opacity = useTransform(pose, (value) => value.opacity);
   const pointerEvents = useTransform(pose, (value) => value.pointerEvents);
 
-  return <Photo as={m.div} photo={photo} index={index} style={{ transform, opacity, pointerEvents, zIndex: index + 1 }} />;
+  return <Photo as={m.div} photo={photo} style={{ transform, opacity, pointerEvents, zIndex: index + 1 }} />;
 }
 
-export default function GalleryMotion({ root, scroll, active, Photo }) {
+export default function GalleryMotion({ root, scroll, active, Photo, photos }) {
   const progress = useMotionValue(0);
   const viewport = useMotionValue({ width: 1440, height: 900 });
   const pointerX = useMotionValue(0);
@@ -32,7 +31,7 @@ export default function GalleryMotion({ root, scroll, active, Photo }) {
     <>
       <m.span className="gallery-indicator" aria-hidden="true" style={{ opacity: indicatorOpacity }} />
       <div className="gallery-space">
-        {galleryLayers.map((photo, index) => <MovingPhoto key={index} Photo={Photo} photo={photo} index={index}
+        {photos.map((photo, index) => <MovingPhoto key={photo.id ?? photo.name} Photo={Photo} photo={photo} index={index} count={photos.length}
           progress={easedProgress} viewport={viewport} pointerX={easedX} pointerY={easedY} />)}
       </div>
     </>

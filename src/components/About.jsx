@@ -1,9 +1,11 @@
-import { biography, profile, resume } from '../data/portfolio.js';
+import { biography, biographyHeading, profile, resume } from '../data/portfolio.js';
 import { m } from 'framer-motion';
 import Portrait from './Portrait.jsx';
 import BirdBackground from './BirdBackground.jsx';
 
-export default function About({ portraitTargetRef, aboutStoryRef, aboutDetailsRef, aboutRunwayRef, aboutStageRef, storyStyle, detailsStyle }) {
+export default function About({ bio, portraitTargetRef, aboutStoryRef, aboutDetailsRef, aboutRunwayRef, aboutStageRef, storyStyle, detailsStyle }) {
+  const heading = bio?.heading ?? biographyHeading;
+  const paragraphs = bio?.paragraphs ?? biography;
   return (
     <section className="about" id="about" aria-labelledby="about-heading" tabIndex={-1}>
       <div className="about-runway" ref={aboutRunwayRef}>
@@ -36,9 +38,9 @@ export default function About({ portraitTargetRef, aboutStoryRef, aboutDetailsRe
             </figure>
             <div className="about-story" ref={aboutDetailsRef}>
               <m.div className="about-panel-inner" style={detailsStyle}>
-                <h3 className="about-lead">Making AI easier to use.</h3>
+                <h3 className="about-lead">{heading}</h3>
                 <div className="about-bio">
-                  {biography.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+                  {paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
                 </div>
               </m.div>
             </div>

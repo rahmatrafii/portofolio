@@ -34,5 +34,13 @@ test('contact offers the business email, three social destinations and an indepe
     }
     assert.equal([...html.matchAll(/<img\b/g)].length, 4);
     assert.ok(html.includes(`© ${new Date().getFullYear()} Rafi`));
+
+    const updated = renderToStaticMarkup(createElement(Contact, { contact: {
+      ...contact, email: { address: 'edited+contact@example.com', url: 'mailto:edited%2Bcontact@example.com' },
+    } }));
+    assert.match(updated, /href="mailto:edited%2Bcontact@example\.com"/);
+    assert.match(updated, /id="contact-email-address">edited\+contact@example\.com<\/span>/);
+    assert.match(updated, /command="--copy" command[Ff]or="contact-email-address"/);
+    assert.ok(!updated.includes(contact.email.address));
   } finally { await server.close(); }
 });

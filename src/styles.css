@@ -411,6 +411,7 @@ section[tabindex="-1"]:focus { outline: none; }
 .career-light-head { fill: #78cbb6; }
 .career:not([data-timeline-mode="horizontal"]):not([data-timeline-mode="vertical"]) .career-copy { opacity: 1 !important; }
 .career-group { min-width: 0; }
+.career-group:only-of-type { grid-column: 1 / -1; }
 .career-group h3 { margin: 0 0 28px; color: #32716e; font-size: 18px; font-weight: 500; line-height: 24px; }
 .career-items { margin: 0; padding: 0; list-style: none; }
 .career-item { position: relative; min-width: 0; padding: 0 0 40px 36px; }
@@ -425,7 +426,7 @@ section[tabindex="-1"]:focus { outline: none; }
 .career-item h4 { margin: 0; color: #243a4f; font-size: clamp(18px, 1.5vw, 20px); font-weight: 550; line-height: 1.35; letter-spacing: -.015em; overflow-wrap: anywhere; text-wrap: pretty; }
 .career-role { margin: 0; color: var(--ink); font-size: clamp(24px, 2vw, 28px); font-weight: 600; line-height: 1.25; letter-spacing: -.035em; text-wrap: balance; }
 .career-affiliation { max-width: 32ch; margin: 12px 0 0; color: #243a4f; font-size: 14px; font-weight: 400; line-height: 1.6; text-wrap: pretty; }
-.career-meta { display: flex; flex-wrap: wrap; margin: 16px 0 0; }
+.career-meta { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 0; }
 .career-category { display: inline-block; max-width: 100%; padding: 3px 9px; border: 1px solid #bfd2de; border-radius: 6px; color: #243a4f; font-size: 12px; font-weight: 500; line-height: 18px; overflow-wrap: anywhere; }
 @media (min-width: 961px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .career[data-timeline-mode="horizontal"] { padding-inline: 0; padding-bottom: var(--career-end-space, 104px); }
@@ -683,6 +684,7 @@ html[data-project-transition] { scroll-behavior: auto !important; }
 .gallery-backdrop::after { background: url('/images/gallery-grain.svg') 0 0 / 128px 128px repeat; opacity: .015; }
 .gallery-stage { position: relative; padding: 24px 48px 88px; }
 .gallery-space { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; max-width: 1100px; margin-inline: auto; }
+.gallery[data-gallery-single] .gallery-space { grid-template-columns: minmax(0, 340px); justify-content: center; }
 .gallery-photo { width: 100%; aspect-ratio: 4 / 5; user-select: none; }
 .gallery:not([data-gallery-enhanced]) .gallery-photo { opacity: 1 !important; transform: none !important; pointer-events: auto !important; z-index: auto !important; }
 .gallery-frame { width: 100%; height: 100%; overflow: hidden; border-radius: 16px; background: #f4f4f5; box-shadow: 0 8px 20px rgba(15, 23, 42, .14), 0 2px 6px rgba(15, 23, 42, .08); transition: box-shadow 300ms cubic-bezier(.4, 0, .2, 1); }
@@ -693,13 +695,20 @@ html[data-project-transition] { scroll-behavior: auto !important; }
 
 @media (prefers-reduced-motion: no-preference) {
   .gallery[data-gallery-reserved]:not([data-gallery-fallback]),
-  .gallery[data-gallery-enhanced="true"] { height: 220vh; }
+  .gallery[data-gallery-enhanced="true"] { height: var(--gallery-height); }
   .gallery[data-gallery-reserved]:not([data-gallery-enhanced]):not([data-gallery-fallback]) { overflow: clip; }
   .gallery[data-gallery-enhanced="true"] .gallery-stage { position: sticky; top: 0; width: 100%; height: 100vh; height: 100svh; padding: 0; overflow: hidden; perspective: 1200px; }
   .gallery[data-gallery-enhanced="true"] .gallery-space { position: absolute; inset: 0; display: block; max-width: none; margin: 0; transform-style: preserve-3d; pointer-events: none; }
   .gallery[data-gallery-enhanced="true"] .gallery-photo { position: absolute; left: 50%; top: 50%; width: clamp(195px, 19vw, 285px); cursor: pointer; }
   .gallery[data-gallery-enhanced="true"][data-gallery-nearby="true"] .gallery-photo { will-change: transform, opacity; }
   .gallery[data-gallery-enhanced="true"] .gallery-indicator { position: absolute; z-index: 20; bottom: 32px; left: 50%; display: block; width: 1px; height: 20px; background: #d4d4d8; pointer-events: none; }
+}
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  .gallery[data-gallery-reserved]:not([data-gallery-fallback]),
+  .gallery[data-gallery-enhanced="true"] {
+    height: calc(var(--gallery-mobile-height) * 1vh);
+    height: calc(var(--gallery-mobile-height) * 1svh);
+  }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .gallery[data-gallery-enhanced="true"] .gallery-frame:hover { box-shadow: 0 12px 24px rgba(15, 23, 42, .18); }

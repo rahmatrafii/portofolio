@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/web-app/:path*", "destination": "/index.html" },
+    { "source": "/mobile-app/:path*", "destination": "/index.html" },
+    { "source": "/ai-integration/:path*", "destination": "/index.html" },
+    { "source": "/web-app-ai/:path*", "destination": "/index.html" },
+    { "source": "/mobile-app-ai/:path*", "destination": "/index.html" }
+  ]
+}

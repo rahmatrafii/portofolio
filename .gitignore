@@ -2,7 +2,11 @@ node_modules/
 dist/
 .vite/
 .wrangler/
+studio/.sanity/
 output/
+# Local archives and hosting metadata.
+/.archive/
+.vercel/
 .env
 .env.*
 !.env.example

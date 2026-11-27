@@ -30,7 +30,7 @@ for (const [source, name, crop] of [
   console.log(`projects/${name}.webp: ${output.width} x ${output.height}, ${output.size} bytes`);
 }
 for (const width of [500, 800]) {
-  const output = await sharp(fileURLToPath(new URL('portrait.png', images)))
+  const output = await sharp(fileURLToPath(new URL('../assets/source/portrait.png', import.meta.url)))
     .resize({ width, withoutEnlargement: true })
     .webp({ quality: 86, alphaQuality: 100, effort: 6 })
     .toFile(fileURLToPath(new URL(`portrait-${width}.webp`, images)));
@@ -43,16 +43,6 @@ for (const [name, quality] of [['cloud-bank', 88], ['hero-cloud-bank', 80]]) {
     const output = await sharp(fileURLToPath(cloudSource))
       .resize({ width, withoutEnlargement: true })
       .webp({ quality, alphaQuality: 100, effort: 6 })
-      .toFile(fileURLToPath(new URL(`${name}-${width}.webp`, images)));
-    console.log(`${name}-${width}.webp: ${output.width} x ${output.height}, ${output.size} bytes`);
-  }
-}
-
-for (const [name, widths] of [['about-birds', [600, 1200]], ['about-birds-mobile', [600]]]) {
-  for (const width of widths) {
-    const output = await sharp(fileURLToPath(new URL(`../assets/source/${name}.png`, import.meta.url)))
-      .resize({ width, withoutEnlargement: true })
-      .webp({ quality: 86, alphaQuality: 100, effort: 6 })
       .toFile(fileURLToPath(new URL(`${name}-${width}.webp`, images)));
     console.log(`${name}-${width}.webp: ${output.width} x ${output.height}, ${output.size} bytes`);
   }

@@ -75,7 +75,8 @@ tanpa mengubah desain.
   aksesibilitas berbahasa Inggris; pertahankan nama resmi serta aset asli.
   Data kontak asli tersedia di portfolio.js. Projects diaktifkan atas
   permintaan pengguna dengan tiga kategori dan konten sementara dari assets/projects.
-- Portrait runtime memakai WebP responsif; simpan PNG asli untuk regenerasi.
+- Portrait runtime memakai WebP responsif; PNG asli untuk regenerasi ada di
+  `assets/source/portrait.png`.
   Jalankan `npm run images:optimize` jika sumber portrait berubah.
 - `smoothScroll.js` menjadi satu sumber MotionValue posisi scroll aktual. Lenis
   berjalan pada fase `frame.read` Framer Motion; `portraitJourney.js` menghitung
@@ -152,8 +153,8 @@ tanpa mengubah desain.
   `public/images/bird-flight.svg`; kepala dan lintasan sama-sama menuju kanan.
   Variasi ukuran, durasi, fase kepakan, serta lintasan memberi kedalaman tanpa
   scheduler JS tambahan. Reset penerbangan setelah masing-masing burung keluar
-  area. Reduced motion menampilkan burung statis. PNG/WebP kawanan lama tetap
-  tersimpan sebagai aset historis dan bukan runtime BirdBackground.
+  area. Reduced motion menampilkan burung statis. PNG/WebP kawanan lama
+  tersimpan sebagai aset historis di `.archive/`.
   Ada satu burung dekat tambahan pada masing-masing About/Journey memakai
   class bird-flight-near: 64px/blur 1.75px About, 72px/blur 2.25px Journey.
   About melintas kiri atas lalu keluar ke atas sebelum tengah; Journey di
@@ -207,7 +208,7 @@ tanpa mengubah desain.
   far 110s/-27s dan near 78s/-49s/reverse; <=680px 150s/110s. Kedua lapisan
   tetap tampil di mobile dan statis pada reduced motion. Jangan mengembalikan
   cloud-breathe atau bank sisi besar tanpa permintaan baru. Sumber/hasil bank
-  sisi tetap arsip; npm run images:optimize mengolah kedua sumber cloud-bank.
+  sisi ada di `.archive/`. `npm run images:optimize` mengolah kedua sumber cloud-bank.
   Hero/About memakai satu gradient langit pada `.intro-journey`, dengan stop
   berbasis `svh`; kedua section tidak mengecat background terpisah. Mask vertikal
   pada `.background` yang tidak bergerak memudarkan awan sebelum batas Hero,
